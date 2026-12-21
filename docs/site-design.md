@@ -163,7 +163,10 @@ Later: the tool takes the new colours; ready HTML without JavaScript, if we want
 - The company details to print on the privacy page (address, postcode, numbers). George confirms them at step 5.
 - Whether a free tool must show its register number by law is a question for the lawyer. Until then it stays on the privacy page.
 - Whether the Lighthouse step needs a line in `package.json`. Checked at step 9.
-- Step 1 moves `App.vue`, and the branch `ui-ux-research` changes it too. Joining them will need some work by hand.
+- The branch `ui-ux-research` gives the tool a frame like an admin app: a sidebar and three sections (campaigns, load a report, how it works), kept after a `#` in the address. That lives well beside the router, and the sections can become addresses of their own later.
+  - Step 1 moves `App.vue`, and that branch rewrites it. If the branch is going into `main`, it goes in first and step 1 starts from there. Otherwise the two are joined by hand.
+  - That branch has its own teal for the tool (`#0f6b63`) and the tool's older grey and ink. The landing has the tokens above. Before the first publish one set is chosen for both. The landing's set keeps 7:1 for every text.
+  - The tool in English (step 8) covers the sidebar and the new sections too.
 
 ## Not part of this
 
