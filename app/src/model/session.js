@@ -1,4 +1,5 @@
 import { SESSION_KEY, SESSION_VERSION } from '../constants/session.js'
+import { settingsFrom } from './settings.js'
 
 const isText = (value) => typeof value === 'string'
 const isRecord = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -15,8 +16,8 @@ function isSession(saved) {
   )
 }
 
-export function saveSession(storage, { fileName, text, loadedOn, typedBySheet, activeSheetName }) {
-  const session = { version: SESSION_VERSION, fileName, text, loadedOn, typedBySheet, activeSheetName }
+export function saveSession(storage, { fileName, text, loadedOn, typedBySheet, activeSheetName, settings }) {
+  const session = { version: SESSION_VERSION, fileName, text, loadedOn, typedBySheet, activeSheetName, settings }
   try {
     storage.setItem(SESSION_KEY, JSON.stringify(session))
     return true
@@ -30,7 +31,7 @@ export function loadSession(storage) {
     const saved = JSON.parse(storage.getItem(SESSION_KEY))
     if (!isSession(saved)) return null
     const { fileName, text, loadedOn, typedBySheet, activeSheetName } = saved
-    return { fileName, text, loadedOn, typedBySheet, activeSheetName }
+    return { fileName, text, loadedOn, typedBySheet, activeSheetName, settings: settingsFrom(saved.settings) }
   } catch {
     return null
   }

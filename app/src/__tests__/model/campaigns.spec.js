@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readCampaigns } from '../../model/campaigns.js'
+import { isByDay, readCampaigns } from '../../model/campaigns.js'
 import { readReport } from '../../model/readReport.js'
 import { dayOf } from '../../util/days.js'
 
@@ -110,6 +110,11 @@ describe('a campaign in a report by day', () => {
 
   it('remembers the last day the report has for it, active or not', () => {
     expect(campaign.lastDayInReport).toBe(dayOf(2026, 0, 4))
+  })
+
+  it('is known as a report by day', () => {
+    expect(isByDay(campaigns)).toBe(true)
+    expect(isByDay(campaignsOf('Campaign report\nCustom\nMonth,Campaign,Status,Impr.,Clicks,Cost\nMarch 2026,Demo,Eligible,500,20,4.00\n'))).toBe(false)
   })
 
   it('goes by the day when the report has the month as well', () => {

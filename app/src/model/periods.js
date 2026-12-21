@@ -1,4 +1,3 @@
-import { SHORTEST_PAUSE_IN_DAYS } from '../constants/rules.js'
 import { dayAfter, dayBefore, daysBetween } from '../util/days.js'
 import { lastDayOfMonth, lastDayOfYear, nextMonth } from '../util/months.js'
 
@@ -12,13 +11,13 @@ function pausesBetweenMonths(months) {
   return pauses
 }
 
-function pausesBetweenDays(days) {
+function pausesBetweenDays(days, shortestPauseInDays) {
   const pauses = []
   let lastActiveDay = days[0]
 
   for (const day of days) {
     const firstQuietDay = dayAfter(lastActiveDay)
-    const isPause = daysBetween(firstQuietDay, day) >= SHORTEST_PAUSE_IN_DAYS
+    const isPause = daysBetween(firstQuietDay, day) >= shortestPauseInDays
     if (isPause) pauses.push({ start: firstQuietDay, end: dayBefore(day) })
     lastActiveDay = day
   }
@@ -36,14 +35,14 @@ export function periodOfMonths(activeMonths, latestMonth) {
   }
 }
 
-export function periodOfDays(activeDays, lastDayOfReport) {
+export function periodOfDays(activeDays, lastDayOfReport, shortestPauseInDays) {
   const days = [...activeDays].sort(earliestFirst)
   const lastActiveDay = days.at(-1)
-  const isStillRunning = daysBetween(lastActiveDay, lastDayOfReport) < SHORTEST_PAUSE_IN_DAYS
+  const isStillRunning = daysBetween(lastActiveDay, lastDayOfReport) < shortestPauseInDays
 
   return {
     start: days[0],
     end: isStillRunning ? lastDayOfYear(lastActiveDay) : lastActiveDay,
-    pauses: pausesBetweenDays(days),
+    pauses: pausesBetweenDays(days, shortestPauseInDays),
   }
 }

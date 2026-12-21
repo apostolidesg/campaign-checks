@@ -16,11 +16,18 @@ The result can be downloaded as Excel, so the team keeps working the way it does
 - With a report by day, each campaign starts on its first day with activity and ends on its last.
   A campaign still running at the end of the report runs to 31/12.
   Seven or more days in a row with no activity are a pause and do not count as days; fewer do count.
+  The seven is a setting on the page, kept in the browser with the report.
 - A report by month gives the same with whole months.
 - Type the total target and total cost; pick the KPI per campaign (clicks, impressions, views).
 - Days, percentages, budget left and the two checks are worked out by the page.
 - The report and what you typed stay in the browser after a refresh. "Ξεκίνα από την αρχή" clears them.
 - Download everything as an `.xlsx`.
+
+## The rules
+
+The numbers behind the calculations are decisions, and they live in one file, `app/src/constants/rules.js`:
+how many quiet days make a pause, the floor of the cost against days check, the limits of the orange cells.
+What a person can change on the page starts from `app/src/constants/settings.js`.
 
 ## The report to download
 

@@ -45,11 +45,12 @@ describe('the period of a campaign, from the months it was active', () => {
 describe('the period of a campaign, from the days it was active', () => {
   const days = (monthIndex, first, last) => Array.from({ length: last - first + 1 }, (_, offset) => dayOf(2026, monthIndex, first + offset))
   const REPORT_END = dayOf(2026, 11, 20)
+  const WEEK = 7
 
   it('starts on the first active day and ends on the last one when the campaign stopped', () => {
     const twoFlights = [...days(5, 18, 30), ...days(8, 9, 30)]
 
-    expect(periodOfDays(twoFlights, REPORT_END)).toEqual({
+    expect(periodOfDays(twoFlights, REPORT_END, WEEK)).toEqual({
       start: dayOf(2026, 5, 18),
       end: dayOf(2026, 8, 30),
       pauses: [{ start: dayOf(2026, 6, 1), end: dayOf(2026, 8, 8) }],
@@ -57,7 +58,7 @@ describe('the period of a campaign, from the days it was active', () => {
   })
 
   it('runs to the end of the year while the campaign is active on the last day of the report', () => {
-    expect(periodOfDays(days(11, 3, 20), REPORT_END)).toEqual({
+    expect(periodOfDays(days(11, 3, 20), REPORT_END, WEEK)).toEqual({
       start: dayOf(2026, 11, 3),
       end: dayOf(2026, 11, 31),
       pauses: [],
@@ -67,25 +68,34 @@ describe('the period of a campaign, from the days it was active', () => {
   it('does not call six quiet days a pause', () => {
     const withShortGap = [...days(1, 1, 10), ...days(1, 17, 28)]
 
-    expect(periodOfDays(withShortGap, REPORT_END).pauses).toEqual([])
+    expect(periodOfDays(withShortGap, REPORT_END, WEEK).pauses).toEqual([])
   })
 
   it('calls seven quiet days in a row a pause', () => {
     const withWeekGap = [...days(1, 1, 10), ...days(1, 18, 28)]
 
-    expect(periodOfDays(withWeekGap, REPORT_END).pauses).toEqual([{ start: dayOf(2026, 1, 11), end: dayOf(2026, 1, 17) }])
+    expect(periodOfDays(withWeekGap, REPORT_END, WEEK).pauses).toEqual([{ start: dayOf(2026, 1, 11), end: dayOf(2026, 1, 17) }])
   })
 
   it('still counts as running after six quiet days at the end of the report', () => {
-    expect(periodOfDays(days(11, 1, 14), REPORT_END).end).toBe(dayOf(2026, 11, 31))
+    expect(periodOfDays(days(11, 1, 14), REPORT_END, WEEK).end).toBe(dayOf(2026, 11, 31))
   })
 
   it('has ended after seven quiet days at the end of the report', () => {
-    expect(periodOfDays(days(11, 1, 13), REPORT_END).end).toBe(dayOf(2026, 11, 13))
+    expect(periodOfDays(days(11, 1, 13), REPORT_END, WEEK).end).toBe(dayOf(2026, 11, 13))
+  })
+
+  it('goes by the number of quiet days it is given', () => {
+    const withWeekGap = [...days(1, 1, 10), ...days(1, 18, 28)]
+
+    expect(periodOfDays(withWeekGap, REPORT_END, 10).pauses).toEqual([])
+    expect(periodOfDays(withWeekGap, REPORT_END, 3).pauses).toEqual([{ start: dayOf(2026, 1, 11), end: dayOf(2026, 1, 17) }])
+    expect(periodOfDays(days(11, 1, 13), REPORT_END, 10).end).toBe(dayOf(2026, 11, 31))
+    expect(periodOfDays(days(11, 1, 17), REPORT_END, 3).end).toBe(dayOf(2026, 11, 17))
   })
 
   it('is a single day when the campaign was active once', () => {
-    expect(periodOfDays([dayOf(2026, 3, 30)], REPORT_END)).toEqual({
+    expect(periodOfDays([dayOf(2026, 3, 30)], REPORT_END, WEEK)).toEqual({
       start: dayOf(2026, 3, 30),
       end: dayOf(2026, 3, 30),
       pauses: [],
@@ -93,6 +103,6 @@ describe('the period of a campaign, from the days it was active', () => {
   })
 
   it('does not mind the order of the days', () => {
-    expect(periodOfDays([dayOf(2026, 1, 3), dayOf(2026, 1, 1), dayOf(2026, 1, 2)], REPORT_END).start).toBe(dayOf(2026, 1, 1))
+    expect(periodOfDays([dayOf(2026, 1, 3), dayOf(2026, 1, 1), dayOf(2026, 1, 2)], REPORT_END, WEEK).start).toBe(dayOf(2026, 1, 1))
   })
 })

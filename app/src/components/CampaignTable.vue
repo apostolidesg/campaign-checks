@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { COLUMNS, PLAN_KEY } from '../constants/columns.js'
 import { formatCell } from '../util/format.js'
 import KpiSelect from './KpiSelect.vue'
-import TotalInput from './TotalInput.vue'
+import NumberInput from './NumberInput.vue'
 
 const props = defineProps({
   rows: { type: Array, required: true },
@@ -61,7 +61,7 @@ const bodyRows = computed(() =>
           <template v-for="cell in row.cells" :key="cell.key">
             <th v-if="cell.isPlan" scope="row" class="cell cell--plan">{{ cell.text }}</th>
             <td v-else class="cell" :class="cell.classes">
-              <TotalInput
+              <NumberInput
                 v-if="cell.isTyped"
                 :value="cell.value"
                 :kind="cell.kind"
@@ -159,7 +159,7 @@ const bodyRows = computed(() =>
   animation: mark-in 520ms var(--ease-out);
 }
 
-.cell--warning .total-input {
+.cell--warning .number-input {
   border-color: var(--ink-soft);
 }
 

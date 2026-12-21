@@ -42,7 +42,7 @@ function cancelEditing(event) {
 
 <template>
   <input
-    class="total-input"
+    class="number-input"
     type="text"
     inputmode="decimal"
     autocomplete="off"
@@ -58,7 +58,7 @@ function cancelEditing(event) {
 </template>
 
 <style scoped>
-.total-input {
+.number-input {
   width: 112px;
   padding: 4px 8px;
   border: 1px solid var(--line-strong);
@@ -69,16 +69,16 @@ function cancelEditing(event) {
   transition: border-color 140ms var(--ease-out);
 }
 
-.total-input:hover {
+.number-input:hover {
   border-color: var(--ink);
 }
 
-.total-input:focus-visible {
+.number-input:focus-visible {
   border-color: var(--ink);
   outline-offset: 1px;
 }
 
-.total-input[aria-invalid='true'] {
+.number-input[aria-invalid='true'] {
   border-color: var(--wrong);
   color: var(--wrong);
 }

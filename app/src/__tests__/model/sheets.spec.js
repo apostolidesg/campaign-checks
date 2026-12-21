@@ -119,6 +119,17 @@ describe('the tabs of a report by day', () => {
     expect(computeRow(flight, undefined, dayOf(2026, 11, 21)).totalDays).toBe(35)
   })
 
+  it('goes by the pause length of the settings', () => {
+    const [, withShortPauses] = buildSheets(readCampaigns(readReport(byDay).rows), { shortestPauseInDays: 4 })
+    const row = rowOf(withShortPauses, 'Demo always on')
+
+    expect(row.pauses).toEqual([
+      { start: dayOf(2026, 1, 23), end: dayOf(2026, 1, 26) },
+      { start: dayOf(2026, 6, 1), end: dayOf(2026, 7, 31) },
+    ])
+    expect(computeRow(row, undefined, dayOf(2026, 11, 21)).totalDays).toBe(299)
+  })
+
   it('adds up the days of the year', () => {
     expect(alwaysOn.costUtd).toBe(2880)
     expect(alwaysOn.reachedByKpi.Clicks).toBe(28800)

@@ -53,6 +53,10 @@ function timeOf(row) {
   return { day, month, year: month === null ? toNumber(row[YEAR_COLUMN]) : yearOf(month) }
 }
 
+export function isByDay(campaigns) {
+  return campaigns.some((campaign) => campaign.lastDayInReport !== null)
+}
+
 export function readCampaigns(reportRows) {
   const campaigns = new Map()
 

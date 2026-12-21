@@ -1,21 +1,26 @@
-import { computed, reactive, ref, watchEffect } from 'vue'
+import { computed, reactive, ref, shallowRef, watchEffect } from 'vue'
+import { DEFAULT_SETTINGS } from '../constants/settings.js'
 import { computeRow } from '../model/campaignRow.js'
-import { readCampaigns } from '../model/campaigns.js'
+import { isByDay as isReportByDay, readCampaigns } from '../model/campaigns.js'
 import { readReport } from '../model/readReport.js'
 import { clearSession, loadSession, saveSession } from '../model/session.js'
+import { isPauseLength } from '../model/settings.js'
 import { buildSheets } from '../model/sheets.js'
 
 export function useWorkspace(storage, today) {
-  const report = ref(null)
+  const report = shallowRef(null)
   const rejectedFileName = ref('')
   const activeSheetName = ref('')
   const isKept = ref(false)
   const typedBySheet = reactive({})
+  const settings = reactive({ ...DEFAULT_SETTINGS })
 
-  const sheetNames = computed(() => report.value.sheets.map((sheet) => sheet.name))
+  const sheets = computed(() => (report.value === null ? [] : buildSheets(report.value.campaigns, settings)))
+  const sheetNames = computed(() => sheets.value.map((sheet) => sheet.name))
+  const isByDay = computed(() => report.value !== null && isReportByDay(report.value.campaigns))
 
   const computedSheets = computed(() =>
-    report.value.sheets.map((sheet) => {
+    sheets.value.map((sheet) => {
       const typedInSheet = typedBySheet[sheet.name] ?? {}
       return { name: sheet.name, rows: sheet.rows.map((row) => computeRow(row, typedInSheet[row.campaign], today)) }
     }),
@@ -27,9 +32,8 @@ export function useWorkspace(storage, today) {
     const parsed = readReport(text)
     if (parsed === null) return false
 
-    const sheets = buildSheets(readCampaigns(parsed.rows))
-    report.value = { fileName, text, loadedOn, period: parsed.period, sheets }
-    activeSheetName.value = sheets.at(-1).name
+    report.value = { fileName, text, loadedOn, period: parsed.period, campaigns: readCampaigns(parsed.rows) }
+    activeSheetName.value = sheetNames.value.at(-1)
     return true
   }
 
@@ -44,11 +48,16 @@ export function useWorkspace(storage, today) {
     typedForCampaign[key] = value
   }
 
+  function setShortestPause(days) {
+    if (isPauseLength(days)) settings.shortestPauseInDays = days
+  }
+
   function clear() {
     clearSession(storage)
     report.value = null
     rejectedFileName.value = ''
     activeSheetName.value = ''
+    Object.assign(settings, DEFAULT_SETTINGS)
     for (const sheetName of Object.keys(typedBySheet)) delete typedBySheet[sheetName]
   }
 
@@ -57,6 +66,7 @@ export function useWorkspace(storage, today) {
     if (saved === null || !showReport(saved)) return
 
     Object.assign(typedBySheet, saved.typedBySheet)
+    Object.assign(settings, saved.settings)
     if (sheetNames.value.includes(saved.activeSheetName)) activeSheetName.value = saved.activeSheetName
   }
 
@@ -65,7 +75,7 @@ export function useWorkspace(storage, today) {
   watchEffect(() => {
     if (report.value === null) return
     const { fileName, text, loadedOn } = report.value
-    isKept.value = saveSession(storage, { fileName, text, loadedOn, typedBySheet, activeSheetName: activeSheetName.value })
+    isKept.value = saveSession(storage, { fileName, text, loadedOn, typedBySheet, activeSheetName: activeSheetName.value, settings })
   })
 
   return {
@@ -73,11 +83,14 @@ export function useWorkspace(storage, today) {
     rejectedFileName,
     activeSheetName,
     isKept,
+    settings,
+    isByDay,
     sheetNames,
     computedSheets,
     activeRows,
     loadReport,
     setTyped,
+    setShortestPause,
     clear,
   }
 }

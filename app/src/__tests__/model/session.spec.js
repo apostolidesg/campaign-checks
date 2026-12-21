@@ -9,6 +9,7 @@ const session = {
   loadedOn: dayOf(2026, 11, 21),
   typedBySheet: { 2026: { Demo: { totalTarget: 1000, totalCost: null, kpi: 'Views' } } },
   activeSheetName: '2026',
+  settings: { shortestPauseInDays: 10 },
 }
 
 describe('what the browser keeps', () => {
@@ -17,6 +18,24 @@ describe('what the browser keeps', () => {
 
     expect(saveSession(storage, session)).toBe(true)
     expect(loadSession(storage)).toEqual(session)
+  })
+
+  it('gives the usual settings to a report that was kept without any', () => {
+    const storage = createMemoryStorage()
+    const { settings, ...keptBeforeSettings } = session
+    saveSession(storage, keptBeforeSettings)
+    const [key] = storage.keys()
+    const { settings: saved, ...older } = JSON.parse(storage.getItem(key))
+    storage.setItem(key, JSON.stringify(older))
+
+    expect(loadSession(storage)).toEqual({ ...keptBeforeSettings, settings: { shortestPauseInDays: 7 } })
+  })
+
+  it('gives the usual settings in place of ones it cannot understand', () => {
+    const storage = createMemoryStorage()
+    saveSession(storage, { ...session, settings: { shortestPauseInDays: 'many' } })
+
+    expect(loadSession(storage).settings).toEqual({ shortestPauseInDays: 7 })
   })
 
   it('has nothing before the first save', () => {
