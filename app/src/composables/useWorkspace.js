@@ -3,6 +3,7 @@ import { DEFAULT_SETTINGS } from '../constants/settings.js'
 import { computeRow } from '../model/campaignRow.js'
 import { isByDay as isReportByDay, readCampaigns } from '../model/campaigns.js'
 import { readReport } from '../model/readReport.js'
+import { orderRows } from '../model/rowOrder.js'
 import { clearSession, loadSession, saveSession } from '../model/session.js'
 import { isPauseLength } from '../model/settings.js'
 import { buildSheets } from '../model/sheets.js'
@@ -22,7 +23,7 @@ export function useWorkspace(storage, today) {
   const computedSheets = computed(() =>
     sheets.value.map((sheet) => {
       const typedInSheet = typedBySheet[sheet.name] ?? {}
-      return { name: sheet.name, rows: sheet.rows.map((row) => computeRow(row, typedInSheet[row.campaign], today)) }
+      return { name: sheet.name, rows: orderRows(sheet.rows.map((row) => computeRow(row, typedInSheet[row.campaign], today))) }
     }),
   )
 
