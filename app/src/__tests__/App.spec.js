@@ -62,6 +62,13 @@ describe('the page', () => {
     expect(page).not.toContain('Demo | Search | Brand')
   })
 
+  it('offers a way past the menu, straight to the page', async () => {
+    const page = await pageWith(createMemoryStorage())
+
+    expect(page).toMatch(/^<div class="app-shell"[^>]*><a href="#main" class="skip-link"[^>]*>Μετάβαση στο περιεχόμενο<\/a>/)
+    expect(page).toMatch(/<main id="main" class="page" tabindex="-1"/)
+  })
+
   it('sends to the import page from an empty overview', async () => {
     const page = await pageWith(createMemoryStorage())
 

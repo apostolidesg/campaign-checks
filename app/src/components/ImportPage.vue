@@ -4,6 +4,7 @@ import { PREVIEW_ROW_COUNT } from '../constants/googleAds.js'
 import { reportPreview } from '../model/reportPreview.js'
 import CurrentData from './CurrentData.vue'
 import FileButton from './FileButton.vue'
+import PageHeader from './PageHeader.vue'
 import PauseSetting from './PauseSetting.vue'
 
 const props = defineProps({
@@ -23,10 +24,10 @@ const preview = computed(() => (props.report === null ? null : reportPreview(pro
 <template>
   <div class="page-grid">
     <div class="page-main">
-      <h1 class="page-title">Φόρτωση report</h1>
-      <p class="page-lead">
-        Δώσε το Campaign report του Google Ads και δες πού βρίσκεται κάθε καμπάνια σε μέρες, στόχο και κόστος.
-      </p>
+      <PageHeader
+        title="Φόρτωση report"
+        description="Δώσε το Campaign report του Google Ads και δες πού βρίσκεται κάθε καμπάνια σε μέρες, στόχο και κόστος."
+      />
 
       <section class="card" aria-labelledby="file-title">
         <h2 id="file-title" class="card-title">Αρχείο</h2>
@@ -109,9 +110,8 @@ const preview = computed(() => (props.report === null ? null : reportPreview(pro
   gap: 16px;
 }
 
-.page-lead {
-  margin-top: -8px;
-  color: var(--ink-soft);
+.page-main > .page-head {
+  margin-bottom: 0;
 }
 
 .page-aside {

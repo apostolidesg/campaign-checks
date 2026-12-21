@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import ActionButton from './components/ActionButton.vue'
 import AppSidebar from './components/AppSidebar.vue'
 import CampaignTable from './components/CampaignTable.vue'
@@ -7,11 +7,13 @@ import FileButton from './components/FileButton.vue'
 import HelpPage from './components/HelpPage.vue'
 import ImportPage from './components/ImportPage.vue'
 import OverviewPage from './components/OverviewPage.vue'
+import PageHeader from './components/PageHeader.vue'
 import PacingTable from './components/PacingTable.vue'
 import SheetTabs from './components/SheetTabs.vue'
+import { useDocumentTitle } from './composables/useDocumentTitle.js'
 import { useSection } from './composables/useSection.js'
 import { useWorkspace } from './composables/useWorkspace.js'
-import { NAV_ITEMS, SECTION, SHEET_SECTIONS } from './constants/sections.js'
+import { NAV_ITEMS, SECTION, SHEET_DESCRIPTIONS, SHEET_SECTIONS } from './constants/sections.js'
 import { META_SEPARATOR } from './constants/sheet.js'
 import { PANEL_ID } from './constants/tabs.js'
 import { XLSX_MIME_TYPE } from './constants/xlsx.js'
@@ -48,12 +50,24 @@ const { section, go } = useSection(SECTION.OVERVIEW)
 const shownSection = computed(() =>
   SHEET_SECTIONS.includes(section.value) && report.value === null ? SECTION.OVERVIEW : section.value,
 )
-const sheetTitle = computed(() => NAV_ITEMS.find((item) => item.key === shownSection.value)?.label)
+const pageName = computed(() => NAV_ITEMS.find((item) => item.key === shownSection.value)?.label ?? '')
+const mainElement = ref(null)
+
+useDocumentTitle(pageName)
+
+watch(shownSection, async () => {
+  await nextTick()
+  mainElement.value?.querySelector('h1')?.focus()
+})
+
+function skipToMain() {
+  mainElement.value?.focus()
+}
 
 const activeTabId = computed(() => sheetTabId(PANEL_ID, sheetNames.value.indexOf(activeSheetName.value)))
 
 const reportMeta = computed(() =>
-  [`περίοδος ${report.value.period}`, `σήμερα ${formatLongDate(today)}`].join(META_SEPARATOR),
+  [report.value.fileName, `περίοδος ${report.value.period}`, `σήμερα ${formatLongDate(today)}`].join(META_SEPARATOR),
 )
 
 async function loadFile(file) {
@@ -89,9 +103,11 @@ function downloadExcel() {
     @dragleave="stopDraggingIfLeft"
     @drop.prevent="loadDroppedFile"
   >
+    <a href="#main" class="skip-link" @click.prevent="skipToMain">Μετάβαση στο περιεχόμενο</a>
+
     <AppSidebar :section="shownSection" :has-report="report !== null" @go="go" @clear="startOver" />
 
-    <main class="page">
+    <main id="main" ref="mainElement" class="page" tabindex="-1">
       <OverviewPage
         v-if="shownSection === SECTION.OVERVIEW"
         :report="report"
@@ -116,16 +132,12 @@ function downloadExcel() {
       <HelpPage v-else-if="shownSection === SECTION.HELP" :pause-days="settings.shortestPauseInDays" />
 
       <template v-else>
-        <header class="page-head">
-          <div>
-            <h1 class="page-title">{{ sheetTitle }}</h1>
-            <p class="report-meta">{{ reportMeta }}</p>
-          </div>
-          <div class="page-actions">
+        <PageHeader :title="pageName" :description="SHEET_DESCRIPTIONS[shownSection]" :meta="reportMeta">
+          <template #actions>
             <FileButton label="Φόρτωσε άλλο report" @file="loadFile" />
             <ActionButton label="Κατέβασε το Excel" is-primary @click="downloadExcel" />
-          </div>
-        </header>
+          </template>
+        </PageHeader>
 
         <p v-if="rejectedFileName" class="load-error" role="alert">
           Το «{{ rejectedFileName }}» δεν είναι Campaign report, οπότε έμεινε το προηγούμενο. Χρειάζεται ο πίνακας των
@@ -178,28 +190,8 @@ function downloadExcel() {
 
 .page {
   min-width: 0;
+  outline: none;
   padding: 32px 32px 72px;
-}
-
-.page-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 24px;
-  margin-bottom: 24px;
-}
-
-.page-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-.report-meta {
-  margin-top: 6px;
-  color: var(--ink-soft);
 }
 
 .load-error {

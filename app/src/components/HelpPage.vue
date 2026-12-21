@@ -1,4 +1,6 @@
 <script setup>
+import PageHeader from './PageHeader.vue'
+
 defineProps({
   pauseDays: { type: Number, required: true },
 })
@@ -6,7 +8,7 @@ defineProps({
 
 <template>
   <div class="help">
-    <h1 class="page-title">Πώς δουλεύει</h1>
+    <PageHeader title="Πώς δουλεύει" description="Οι κανόνες πίσω από τους αριθμούς και τα χρώματα." />
 
     <section class="card" aria-labelledby="help-orange">
       <h2 id="help-orange" class="help-title">Πορτοκαλί κελί</h2>
@@ -60,6 +62,10 @@ defineProps({
   display: grid;
   gap: 16px;
   max-width: 760px;
+}
+
+.help > .page-head {
+  margin-bottom: 0;
 }
 
 .help-title {

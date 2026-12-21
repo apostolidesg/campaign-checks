@@ -23,6 +23,11 @@ export const NAV_GROUPS = Object.values(NAV_GROUP).map((group) => NAV_ITEMS.filt
 
 export const SHEET_SECTIONS = [SECTION.TABLES, SECTION.TRIAL]
 
+export const SHEET_DESCRIPTIONS = {
+  [SECTION.TABLES]: 'Οι πίνακες του ελέγχου, με τις στήλες του Excel. Το budget και τον στόχο τα γράφεις στα λευκά κουτιά.',
+  [SECTION.TRIAL]: 'Οι ίδιοι αριθμοί με μπάρες και λέξεις αντί για TRUE / FALSE. Οι Πίνακες και το Excel δεν αλλάζουν.',
+}
+
 export const SECTION_NAMES = Object.values(SECTION)
 
 export const HASH_MARK = '#'

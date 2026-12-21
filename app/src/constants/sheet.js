@@ -10,3 +10,4 @@ export const STATUS_PENDING = 'Pending'
 export const STATUS_ENDED = 'Ended'
 
 export const DASH = '-'
+export const TITLE_SEPARATOR = ' – '

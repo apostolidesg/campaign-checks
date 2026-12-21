@@ -1,6 +1,7 @@
 <script setup>
 import { SECTION } from '../constants/sections.js'
 import CurrentData from './CurrentData.vue'
+import PageHeader from './PageHeader.vue'
 
 defineProps({
   report: { type: Object, default: null },
@@ -11,8 +12,7 @@ const emit = defineEmits(['go'])
 
 <template>
   <div class="overview">
-    <h1 class="page-title">Επισκόπηση</h1>
-    <p class="page-lead">Πού βρίσκονται οι καμπάνιες σήμερα, με μια ματιά.</p>
+    <PageHeader title="Επισκόπηση" description="Πού βρίσκονται οι καμπάνιες σήμερα, με μια ματιά." />
 
     <section v-if="report === null" class="card empty" aria-labelledby="empty-title">
       <h2 id="empty-title" class="empty-title">Δεν έχει φορτωθεί report ακόμα</h2>
@@ -30,12 +30,12 @@ const emit = defineEmits(['go'])
 .overview {
   display: grid;
   gap: 16px;
+  align-content: start;
   max-width: 760px;
 }
 
-.page-lead {
-  margin-top: -8px;
-  color: var(--ink-soft);
+.overview > .page-head {
+  margin-bottom: 0;
 }
 
 .overview-data {
