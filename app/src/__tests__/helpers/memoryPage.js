@@ -1,9 +1,12 @@
 export function createMemoryPage() {
   const page = {
-    titles: [],
+    heads: [],
     timesHeadingTookFocus: 0,
-    setTitle(title) {
-      page.titles.push(title)
+    get titles() {
+      return page.heads.map(({ title }) => title)
+    },
+    setHead(head) {
+      page.heads.push(head)
     },
     focusMainHeading() {
       page.timesHeadingTookFocus += 1

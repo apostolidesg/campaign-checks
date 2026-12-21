@@ -1,13 +1,22 @@
 import { nextTick } from 'vue'
 import { createRouter, START_LOCATION } from 'vue-router'
-import { ANY_OTHER_PATH, PAGE_TITLE, PATH, ROUTE } from '../constants/routes.js'
+import { PAGE } from '../constants/routes.js'
+import { notFoundPatterns, siteAddresses } from '../util/addresses.js'
+import { pageHead } from '../util/pageHead.js'
 
-const routes = [
-  { path: PATH.LANDING, name: ROUTE.LANDING, component: () => import('../pages/LandingPage.vue') },
-  { path: PATH.TOOL, name: ROUTE.TOOL, component: () => import('../pages/ToolPage.vue') },
-  { path: PATH.PRIVACY, name: ROUTE.PRIVACY, component: () => import('../pages/PrivacyPage.vue') },
-  { path: ANY_OTHER_PATH, name: ROUTE.NOT_FOUND, component: () => import('../pages/NotFoundPage.vue') },
-]
+const PAGE_COMPONENT = {
+  [PAGE.LANDING]: () => import('../pages/LandingPage.vue'),
+  [PAGE.TOOL]: () => import('../pages/ToolPage.vue'),
+  [PAGE.PRIVACY]: () => import('../pages/PrivacyPage.vue'),
+  [PAGE.NOT_FOUND]: () => import('../pages/NotFoundPage.vue'),
+}
+
+const routes = [...siteAddresses(), ...notFoundPatterns()].map(({ page, language, path }) => ({
+  path,
+  name: `${page}-${language}`,
+  component: PAGE_COMPONENT[page],
+  meta: { page, language },
+}))
 
 export function createAppRouter(history, page) {
   const router = createRouter({ history, routes })
@@ -17,7 +26,7 @@ export function createAppRouter(history, page) {
     const isSamePage = !isFirstPage && to.name === from.name
     if (failure || isSamePage) return
 
-    page.setTitle(PAGE_TITLE[to.name])
+    page.setHead(pageHead(to.meta.page, to.meta.language))
     if (!isFirstPage) nextTick(() => page.focusMainHeading())
   })
 

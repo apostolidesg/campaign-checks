@@ -56,13 +56,24 @@ The app is the whole site of algiodev.gr. Each address is a page in `app/src/pag
 
 | Address | Page |
 |---|---|
-| `/` | the landing |
-| `/campaign-checks/` | the tool |
-| `/aporrito/` | company details and privacy |
-| anything else | "not found" |
+| `/` and `/en/` | the landing, Greek and English |
+| `/campaign-checks/` | the tool (Greek only for now) |
+| `/aporrito/` and `/en/privacy/` | company details and privacy |
+| anything else | "not found", in English under `/en/` |
 
 The server must answer every address with `index.html`; the app picks the page. `npm run dev` and
 `npm run preview` already do. The design of the site is in `docs/site-design.md`.
+
+The language is the address. The addresses are one table, `PATHS` in `constants/routes.js`. The texts are
+one file per language, `constants/texts.el.js` and `constants/texts.en.js`; a page reads them with
+`useTexts()`, which also gives the address of each page in the language of the visitor. A word of
+another language inside a text is written as `{ en: 'report' }`, so that it is read out in its own voice.
+A test keeps the two files with the same pieces and no empty text.
+
+Each page sets its own head when it opens (`util/pageHead.js`): title, description, language, the address
+to prefer and the pair of language links. The tool and the "not found" page say `noindex` there. The
+page shell (`index.html`) carries the Greek landing's title and description for the moment before the
+app starts, and for link previews, which do not run the app.
 
 ## Server files
 

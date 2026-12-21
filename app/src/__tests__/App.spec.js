@@ -53,7 +53,7 @@ describe('the site', () => {
   })
 
   it('gives every page one main heading inside one main area', async () => {
-    for (const address of ['/', '/campaign-checks/', '/aporrito/', '/frontistiria/']) {
+    for (const address of ['/', '/campaign-checks/', '/aporrito/', '/frontistiria/', '/en/', '/en/privacy/', '/en/kati/']) {
       const page = await siteAt(address)
 
       expect(mainHeadings(page), address).toHaveLength(1)

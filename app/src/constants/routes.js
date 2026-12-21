@@ -1,26 +1,27 @@
-import { TITLE_SEPARATOR, TOOL_NAME } from './sheet.js'
-import { SITE_NAME } from './site.js'
+import { LANGUAGE } from './languages.js'
 
-export const ROUTE = {
+export const PAGE = {
   LANDING: 'landing',
   TOOL: 'tool',
   PRIVACY: 'privacy',
   NOT_FOUND: 'not-found',
 }
 
+export const PATHS = {
+  [PAGE.LANDING]: { [LANGUAGE.EL]: '/', [LANGUAGE.EN]: '/en/' },
+  [PAGE.TOOL]: { [LANGUAGE.EL]: '/campaign-checks/' },
+  [PAGE.PRIVACY]: { [LANGUAGE.EL]: '/aporrito/', [LANGUAGE.EN]: '/en/privacy/' },
+}
+
+export const ANY_OTHER_PATH = {
+  [LANGUAGE.EL]: '/:pathMatch(.*)*',
+  [LANGUAGE.EN]: '/en/:pathMatch(.*)*',
+}
+
+export const SEARCHABLE_PAGES = [PAGE.LANDING, PAGE.PRIVACY]
+
 export const PATH = {
-  LANDING: '/',
-  TOOL: '/campaign-checks/',
-  PRIVACY: '/aporrito/',
+  LANDING: PATHS[PAGE.LANDING][LANGUAGE.EL],
+  TOOL: PATHS[PAGE.TOOL][LANGUAGE.EL],
+  PRIVACY: PATHS[PAGE.PRIVACY][LANGUAGE.EL],
 }
-
-export const ANY_OTHER_PATH = '/:pathMatch(.*)*'
-
-export const PAGE_TITLE = {
-  [ROUTE.LANDING]: SITE_NAME,
-  [ROUTE.TOOL]: TOOL_NAME,
-  [ROUTE.PRIVACY]: `Στοιχεία και απόρρητο${TITLE_SEPARATOR}${SITE_NAME}`,
-  [ROUTE.NOT_FOUND]: `Η σελίδα δεν βρέθηκε${TITLE_SEPARATOR}${SITE_NAME}`,
-}
-
-export const SEARCHABLE_PATHS = [PATH.LANDING, PATH.PRIVACY]
