@@ -2,6 +2,8 @@ import { CLICKS, IMPRESSIONS, VIEWS } from './kpis.js'
 
 export const CAMPAIGN_COLUMN = 'Campaign'
 export const YEAR_COLUMN = 'Year'
+export const DAY_COLUMN = 'Day'
+export const DAY_AS_YEAR_MONTH_DAY = /^\d{4}-\d{2}-\d{2}$/
 export const MONTH_COLUMN = 'Month'
 export const MONTH_AND_YEAR = /^([A-Za-z]+) (\d{4})$/
 export const MONTH_NAMES = [

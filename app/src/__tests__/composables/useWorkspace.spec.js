@@ -139,6 +139,80 @@ describe('clearing', () => {
   })
 })
 
+describe('the pause setting', () => {
+  const LAST_DAY = 20
+  const isQuiet = (dayOfMonth) => dayOfMonth >= 6 && dayOfMonth <= 13
+  const byDayText = [
+    'Campaign report',
+    '"January 1, 2026 - January 20, 2026"',
+    'Day,Campaign,Status,Campaign type,Impr.,Clicks,Cost',
+    ...Array.from({ length: LAST_DAY }, (_, offset) => {
+      const dayOfMonth = offset + 1
+      const numbers = isQuiet(dayOfMonth) ? '0,0,0.00' : '100,10,1.00'
+      return `2026-01-${String(dayOfMonth).padStart(2, '0')},Demo,Eligible,Search,${numbers}`
+    }),
+  ].join('\n')
+  const totalDaysOf = (workspace) => workspace.activeRows.value.find((row) => row.plan === 'Demo').totalDays
+
+  async function workspaceByDay(storage) {
+    const workspace = useWorkspace(storage, monday)
+    workspace.loadReport('by-day.csv', byDayText)
+    await nextTick()
+    return workspace
+  }
+
+  it('starts at seven days, and is for a report by day only', async () => {
+    const byDay = await workspaceByDay(createMemoryStorage())
+    const byYear = await workspaceWithReport(createMemoryStorage())
+
+    expect(byDay.settings.shortestPauseInDays).toBe(7)
+    expect(byDay.isByDay.value).toBe(true)
+    expect(byYear.isByDay.value).toBe(false)
+    expect(useWorkspace(createMemoryStorage(), monday).isByDay.value).toBe(false)
+  })
+
+  it('changes the days of the campaigns at once', async () => {
+    const workspace = await workspaceByDay(createMemoryStorage())
+    expect(totalDaysOf(workspace)).toBe(357)
+
+    workspace.setShortestPause(10)
+    expect(totalDaysOf(workspace)).toBe(365)
+
+    workspace.setShortestPause(8)
+    expect(totalDaysOf(workspace)).toBe(357)
+  })
+
+  it('keeps the number it had when the new one makes no sense', async () => {
+    const workspace = await workspaceByDay(createMemoryStorage())
+    workspace.setShortestPause(10)
+
+    for (const wrong of [0, 2.5, null, Number.NaN]) workspace.setShortestPause(wrong)
+
+    expect(workspace.settings.shortestPauseInDays).toBe(10)
+  })
+
+  it('stays after a refresh', async () => {
+    const storage = createMemoryStorage()
+    const before = await workspaceByDay(storage)
+    before.setShortestPause(10)
+    await nextTick()
+
+    const after = useWorkspace(storage, monday)
+
+    expect(after.settings.shortestPauseInDays).toBe(10)
+    expect(totalDaysOf(after)).toBe(365)
+  })
+
+  it('goes back to seven when everything is cleared', async () => {
+    const workspace = await workspaceByDay(createMemoryStorage())
+    workspace.setShortestPause(10)
+
+    workspace.clear()
+
+    expect(workspace.settings.shortestPauseInDays).toBe(7)
+  })
+})
+
 describe('a browser that keeps nothing', () => {
   it('still shows the report, and says nothing is kept', async () => {
     const workspace = await workspaceWithReport(null)

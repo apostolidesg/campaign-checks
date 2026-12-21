@@ -22,6 +22,8 @@ describe('the page', () => {
 
     expect(page).toContain('Campaign Checks')
     expect(page).toContain('Σύρε εδώ το αρχείο .csv')
+    expect(page).toContain('More options')
+    expect(page).toContain('Στα Segments βάλε το Day')
     expect(page).not.toContain('Κατέβασε το Excel')
     expect(page).not.toContain('Ξεκίνα από την αρχή')
   })
@@ -42,8 +44,10 @@ describe('the page', () => {
     expect(page).toContain('report.csv · φορτώθηκε 5 Ιανουαρίου 2026 · περίοδος All time')
     expect(page).toContain('Κατέβασε το Excel')
     expect(page).toContain('κρατιούνται σε αυτόν τον browser')
+    expect(page).toContain('Από 7 μέρες στη σειρά χωρίς κίνηση')
     expect(page).toMatch(/<header[^>]*>.*>\s*Ξεκίνα από την αρχή\s*<\/button>.*<\/header>/s)
     expect(page).not.toContain('Καθάρισέ τα')
+    expect(page).not.toContain('Παύση είναι από')
     expect(page).not.toContain('Σύρε εδώ το αρχείο .csv')
   })
 
@@ -98,5 +102,23 @@ describe('the page', () => {
     expect(page).toContain('value="4.000,00\u00a0€"')
     expect(page).toContain('<select class="kpi-select" value="Impressions" aria-label="KPI, Demo | Search | Brand"')
     expect(page).toContain('61.000')
+  })
+
+  it('lets the pause length be set when the report is by day, and shows the one that was kept', async () => {
+    const storage = createMemoryStorage()
+    saveSession(storage, {
+      fileName: 'by-day.csv',
+      text: 'Campaign report\nCustom\nDay,Campaign,Status,Impr.,Clicks,Cost\n2026-01-01,Demo,Eligible,100,10,1.00\n',
+      loadedOn: dayOf(2026, 0, 5),
+      typedBySheet: {},
+      activeSheetName: '2026',
+      settings: { shortestPauseInDays: 10 },
+    })
+
+    const page = await pageWith(storage)
+
+    expect(page).toContain('Παύση είναι από')
+    expect(page).toMatch(/<input class="number-input"[^>]*value="10"[^>]*aria-label="Από πόσες μέρες στη σειρά χωρίς κίνηση είναι παύση"/)
+    expect(page).toContain('Από 10 μέρες στη σειρά χωρίς κίνηση')
   })
 })

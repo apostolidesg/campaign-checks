@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import ActionButton from './components/ActionButton.vue'
 import CampaignTable from './components/CampaignTable.vue'
 import FileButton from './components/FileButton.vue'
+import PauseSetting from './components/PauseSetting.vue'
 import ReportPicker from './components/ReportPicker.vue'
 import SheetTabs from './components/SheetTabs.vue'
 import StartOver from './components/StartOver.vue'
@@ -26,11 +27,14 @@ const {
   rejectedFileName,
   activeSheetName,
   isKept,
+  settings,
+  isByDay,
   sheetNames,
   computedSheets,
   activeRows,
   loadReport,
   setTyped,
+  setShortestPause,
   clear,
 } = useWorkspace(browserStorage(), today)
 
@@ -94,6 +98,8 @@ function downloadExcel() {
         Campaigns σε .csv, με στήλες Campaign και Clicks.
       </p>
 
+      <PauseSetting v-if="isByDay" :days="settings.shortestPauseInDays" @change="setShortestPause" />
+
       <SheetTabs v-model="activeSheetName" :names="sheetNames" :panel-id="PANEL_ID" />
 
       <div class="sheet">
@@ -116,9 +122,10 @@ function downloadExcel() {
           αλλάζεις από τη λίστα, και το Target UTD ακολουθεί.
         </li>
         <li class="note">
-          Με report ανά μήνα, η αρχή είναι η 1η του πρώτου μήνα που έτρεξε η καμπάνια και το τέλος η τελευταία μέρα του
-          τελευταίου. Αν έτρεχε και τον τελευταίο μήνα του report, το τέλος είναι 31/12. Οι μήνες χωρίς κίνηση ανάμεσα δεν
-          μετράνε στις μέρες.
+          Με report ανά μέρα, η αρχή είναι η πρώτη μέρα με κίνηση και το τέλος η τελευταία. Αν η καμπάνια τρέχει ακόμα
+          στο τέλος του report, το τέλος είναι 31/12. Από {{ settings.shortestPauseInDays }} μέρες στη σειρά χωρίς
+          κίνηση και πάνω είναι παύση και δεν μετράνε στις μέρες. Τον αριθμό τον αλλάζεις πάνω από τις καρτέλες. Με
+          report ανά μήνα ισχύουν τα ίδια, με ολόκληρους μήνες.
         </li>
         <li v-if="isKept" class="note">
           Το report και όσα γράφεις κρατιούνται σε αυτόν τον browser, οπότε μένουν και μετά από ανανέωση. Δεν φεύγουν από
