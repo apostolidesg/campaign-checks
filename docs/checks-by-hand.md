@@ -25,5 +25,5 @@ Go through it on each of: `/`, `/en/`, `/aporrito/`, `/en/privacy/`, a wrong add
    asked for.
 
 Seen so far, in Chrome only, by a script rather than a person: the tab titles, the focus after a change
-of page, the skip link, the security policy with no violation, the Excel download, and point 8 with an
-imitated publish. Never seen: VoiceOver, Safari, Firefox, a phone's width, zoom.
+of page, the skip link, the security policy with no violation, the Excel download, the keyboard order of
+the landing, and point 8 with an imitated publish. Never seen: VoiceOver, Safari, Firefox, a phone's width, zoom.

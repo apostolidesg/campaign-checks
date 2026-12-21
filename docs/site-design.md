@@ -187,6 +187,7 @@ Later: ready HTML without JavaScript, if we want it.
   - The titles and descriptions of the pages are written, in `constants/texts.*.js` under `head`. The landing's are made of the agreed words; George has not read them yet.
   - The tab icon is the three bars on the accent colour. It is one SVG file; no PNG and no Apple touch icon yet.
   - Step 7, the tests of the pages, is in `__tests__/site/pages.spec.js`: headings in order, the skip link first, links that lead to a page that exists, every picture described or hidden, no form on the pages meant to be found, nothing loaded from another site.
+  - Steps 1 to 7 are built (2026-12-21). The details and privacy page and the "not found" page have their look, in both languages. Seen in Chrome under the security policy: every page in both languages, the change of language, the keyboard order of the landing (eight stops, each with a ring), no violation. Step 8, the tool in English, is not started: until then the English landing leads to the Greek tool.
 
 ## Not part of this
 
