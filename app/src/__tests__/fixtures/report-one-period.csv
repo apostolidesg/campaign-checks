@@ -1,0 +1,6 @@
+Campaign report
+"1 January 2026 - 18 December 2026"
+Campaign status,Campaign,Budget,Currency code,Status,Impr.,Clicks,CTR,Cost
+Enabled,Demo | Search | Brand,10.00,EUR,Eligible,"58,300","5,830",10.00%,"2,915.75"
+Enabled,Demo | pMax | Sales,25.00,EUR,Eligible (Limited),"1,100,000","28,000",2.55%,"6,380.00"
+Total: Campaigns,,,EUR,,"1,158,300","33,830",2.92%,"9,295.75"

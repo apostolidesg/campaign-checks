@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+dist/
+
+*.xlsx
+*.csv
+!app/src/__tests__/fixtures/*.csv
+Campaign_CSV/
+Campaign_Checks/
+HANDOVER.md

@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest'
+import { clearSession, loadSession, saveSession } from '../../model/session.js'
+import { dayOf } from '../../util/days.js'
+import { createMemoryStorage } from '../helpers/memoryStorage.js'
+
+const session = {
+  fileName: 'Campaign report.csv',
+  text: 'Campaign report\nAll time\nYear,Campaign,Clicks\n2026,Demo,10\n',
+  loadedOn: dayOf(2026, 11, 21),
+  typedBySheet: { 2026: { Demo: { totalTarget: 1000, totalCost: null, kpi: 'Views' } } },
+  activeSheetName: '2026',
+}
+
+describe('what the browser keeps', () => {
+  it('gives back what was saved', () => {
+    const storage = createMemoryStorage()
+
+    expect(saveSession(storage, session)).toBe(true)
+    expect(loadSession(storage)).toEqual(session)
+  })
+
+  it('has nothing before the first save', () => {
+    expect(loadSession(createMemoryStorage())).toBeNull()
+  })
+
+  it('has nothing after it is cleared', () => {
+    const storage = createMemoryStorage()
+    saveSession(storage, session)
+
+    expect(clearSession(storage)).toBe(true)
+    expect(loadSession(storage)).toBeNull()
+    expect(storage.keys()).toEqual([])
+  })
+
+  it('ignores what it cannot understand', () => {
+    const storage = createMemoryStorage()
+    saveSession(storage, session)
+    const [key] = storage.keys()
+    const saved = JSON.parse(storage.getItem(key))
+    const broken = [
+      'not json',
+      'null',
+      '[]',
+      JSON.stringify({ ...saved, version: 99 }),
+      JSON.stringify({ ...saved, text: 5 }),
+      JSON.stringify({ ...saved, loadedOn: 'yesterday' }),
+      JSON.stringify({ ...saved, typedBySheet: ['2026'] }),
+      JSON.stringify({ ...saved, activeSheetName: null }),
+    ]
+
+    for (const value of broken) {
+      storage.setItem(key, value)
+      expect(loadSession(storage)).toBeNull()
+    }
+  })
+
+  it('says so when the browser refuses to keep anything', () => {
+    const fullStorage = {
+      ...createMemoryStorage(),
+      setItem() {
+        throw new Error('QuotaExceededError')
+      },
+    }
+
+    expect(saveSession(fullStorage, session)).toBe(false)
+    expect(saveSession(null, session)).toBe(false)
+    expect(loadSession(null)).toBeNull()
+    expect(clearSession(null)).toBe(false)
+  })
+})

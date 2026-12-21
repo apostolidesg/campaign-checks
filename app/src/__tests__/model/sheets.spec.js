@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest'
+import { readCampaigns } from '../../model/campaigns.js'
+import { readReport } from '../../model/readReport.js'
+import { buildSheets } from '../../model/sheets.js'
+import { dayOf } from '../../util/days.js'
+
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const COLUMNS = 'Campaign,Status,Campaign type,TrueView views,Impr.,Clicks,Cost'
+
+function monthRows(campaign, type, activeMonths) {
+  return MONTH_NAMES.map((name, monthIndex) => {
+    const numbers = activeMonths.includes(monthIndex) ? '0,"1,000",100,10.00' : '0,0,0,0.00'
+    return `${name} 2026,${campaign},Eligible,${type},${numbers}`
+  })
+}
+
+const byMonth = [
+  'Campaign report',
+  '"January 1, 2026 - December 20, 2026"',
+  `Month,${COLUMNS}`,
+  ...monthRows('Demo always on', 'Search', [0, 1, 2, 3, 4, 5, 8, 9, 10, 11]),
+  ...monthRows('Demo flight', 'Display', [1, 3]),
+  ...monthRows('Demo never ran', 'Search', []),
+].join('\n')
+
+const byYear = ['Campaign report', 'All time', `Year,${COLUMNS}`, '2026,Demo always on,Eligible,Search,0,"10,000","1,000",100.00'].join('\n')
+
+const sheetsOf = (csv) => buildSheets(readCampaigns(readReport(csv).rows))
+const rowOf = (sheet, campaign) => sheet.rows.find((row) => row.campaign === campaign)
+
+describe('the tabs of a report by month', () => {
+  const [allYears, year2026] = sheetsOf(byMonth)
+
+  it('has a tab for the year of the months, with the campaigns that ran', () => {
+    expect(sheetsOf(byMonth).map((sheet) => sheet.name)).toEqual(['All years', '2026'])
+    expect(year2026.rows.map((row) => row.campaign)).toEqual(['Demo always on', 'Demo flight'])
+  })
+
+  it('gives each campaign the period of the months it ran', () => {
+    const alwaysOn = rowOf(year2026, 'Demo always on')
+    const flight = rowOf(year2026, 'Demo flight')
+
+    expect(alwaysOn.start).toBe(dayOf(2026, 0, 1))
+    expect(alwaysOn.end).toBe(dayOf(2026, 11, 31))
+    expect(alwaysOn.pauses).toEqual([
+      { start: dayOf(2026, 6, 1), end: dayOf(2026, 6, 31) },
+      { start: dayOf(2026, 7, 1), end: dayOf(2026, 7, 31) },
+    ])
+    expect(flight.start).toBe(dayOf(2026, 1, 1))
+    expect(flight.end).toBe(dayOf(2026, 3, 30))
+    expect(flight.pauses).toEqual([{ start: dayOf(2026, 2, 1), end: dayOf(2026, 2, 31) }])
+  })
+
+  it('adds up the months of the year', () => {
+    expect(rowOf(year2026, 'Demo always on').costUtd).toBe(100)
+    expect(rowOf(year2026, 'Demo always on').reachedByKpi).toEqual({ Clicks: 1000, Impressions: 10000, Views: 0 })
+    expect(rowOf(year2026, 'Demo flight').reachedByKpi.Impressions).toBe(2000)
+    expect(rowOf(year2026, 'Demo flight')).not.toHaveProperty('activeMonths')
+  })
+
+  it('leaves the All years tab without dates', () => {
+    expect(rowOf(allYears, 'Demo always on').start).toBeNull()
+    expect(rowOf(allYears, 'Demo always on').pauses).toEqual([])
+    expect(allYears.rows).toHaveLength(3)
+  })
+})
+
+describe('the tabs of a report by year', () => {
+  it('keeps the whole year as the period, with no pause', () => {
+    const [, year2026] = sheetsOf(byYear)
+    const [row] = year2026.rows
+
+    expect(row.start).toBe(dayOf(2026, 0, 1))
+    expect(row.end).toBe(dayOf(2026, 11, 31))
+    expect(row.pauses).toEqual([])
+    expect(row.costUtd).toBe(100)
+  })
+})

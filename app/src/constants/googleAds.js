@@ -1,0 +1,28 @@
+import { CLICKS, IMPRESSIONS, VIEWS } from './kpis.js'
+
+export const CAMPAIGN_COLUMN = 'Campaign'
+export const YEAR_COLUMN = 'Year'
+export const MONTH_COLUMN = 'Month'
+export const MONTH_AND_YEAR = /^([A-Za-z]+) (\d{4})$/
+export const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
+export const STATUS_COLUMN = 'Status'
+export const CAMPAIGN_TYPE_COLUMN = 'Campaign type'
+export const COST_COLUMN = 'Cost'
+export const COLUMN_BY_KPI = { [CLICKS]: 'Clicks', [IMPRESSIONS]: 'Impr.', [VIEWS]: 'TrueView views' }
+export const REQUIRED_COLUMNS = [CAMPAIGN_COLUMN, COLUMN_BY_KPI[CLICKS]]
+export const ACTIVITY_COLUMNS = ['Impr.', 'Clicks', 'Cost']
+
+export const TOTAL_PREFIX = 'Total:'

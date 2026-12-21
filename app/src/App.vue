@@ -1,0 +1,208 @@
+<script setup>
+import { computed, ref } from 'vue'
+import ActionButton from './components/ActionButton.vue'
+import CampaignTable from './components/CampaignTable.vue'
+import FileButton from './components/FileButton.vue'
+import ReportPicker from './components/ReportPicker.vue'
+import SavedNote from './components/SavedNote.vue'
+import SheetTabs from './components/SheetTabs.vue'
+import { useWorkspace } from './composables/useWorkspace.js'
+import { META_SEPARATOR, TOOL_NAME } from './constants/sheet.js'
+import { PANEL_ID } from './constants/tabs.js'
+import { XLSX_MIME_TYPE } from './constants/xlsx.js'
+import { buildWorkbook, exportFileName } from './model/workbook.js'
+import { browserStorage } from './util/browserStorage.js'
+import { todayAsDay } from './util/days.js'
+import { downloadFile } from './util/download.js'
+import { formatLongDate } from './util/format.js'
+import { sheetTabId } from './util/sheetTabId.js'
+import { writeXlsx } from './util/xlsx.js'
+
+const today = todayAsDay()
+const isDraggingOver = ref(false)
+
+const {
+  report,
+  rejectedFileName,
+  activeSheetName,
+  isKept,
+  sheetNames,
+  computedSheets,
+  activeRows,
+  loadReport,
+  setTyped,
+  clear,
+} = useWorkspace(browserStorage(), today)
+
+const activeTabId = computed(() => sheetTabId(PANEL_ID, sheetNames.value.indexOf(activeSheetName.value)))
+
+const reportMeta = computed(() => {
+  const { fileName, loadedOn, period } = report.value
+  const loadedEarlier = loadedOn === today ? [] : [`φορτώθηκε ${formatLongDate(loadedOn)}`]
+  return [fileName, ...loadedEarlier, `περίοδος ${period}`, `σήμερα ${formatLongDate(today)}`].join(META_SEPARATOR)
+})
+
+async function loadFile(file) {
+  loadReport(file.name, await file.text())
+}
+
+function loadDroppedFile(event) {
+  isDraggingOver.value = false
+  const [file] = event.dataTransfer.files
+  if (file) loadFile(file)
+}
+
+function stopDraggingIfLeft(event) {
+  if (!event.currentTarget.contains(event.relatedTarget)) isDraggingOver.value = false
+}
+
+function downloadExcel() {
+  const workbook = buildWorkbook(computedSheets.value, activeSheetName.value)
+  downloadFile(writeXlsx(workbook), exportFileName(today), XLSX_MIME_TYPE)
+}
+</script>
+
+<template>
+  <main
+    class="page"
+    @dragover.prevent="isDraggingOver = true"
+    @dragleave="stopDraggingIfLeft"
+    @drop.prevent="loadDroppedFile"
+  >
+    <ReportPicker
+      v-if="report === null"
+      :rejected-file-name="rejectedFileName"
+      :is-dragging-over="isDraggingOver"
+      @file="loadFile"
+    />
+
+    <template v-else>
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">{{ TOOL_NAME }}</h1>
+          <p class="report-meta">{{ reportMeta }}</p>
+        </div>
+        <div class="page-actions">
+          <FileButton label="Φόρτωσε άλλο report" @file="loadFile" />
+          <ActionButton label="Κατέβασε το Excel" is-primary @click="downloadExcel" />
+        </div>
+      </header>
+
+      <p v-if="rejectedFileName" class="load-error" role="alert">
+        Το «{{ rejectedFileName }}» δεν είναι Campaign report, οπότε έμεινε το προηγούμενο. Χρειάζεται ο πίνακας των
+        Campaigns σε .csv, με στήλες Campaign και Clicks.
+      </p>
+
+      <SheetTabs v-model="activeSheetName" :names="sheetNames" :panel-id="PANEL_ID" />
+
+      <div class="sheet">
+        <CampaignTable
+          :key="activeSheetName"
+          :rows="activeRows"
+          :panel-id="PANEL_ID"
+          :labelled-by="activeTabId"
+          @typed="setTyped"
+        />
+      </div>
+
+      <ul class="notes">
+        <li class="note">
+          <span class="note-swatch" aria-hidden="true"></span>
+          Πορτοκαλί κελί: το ποσοστό είναι κάτω από το μισό ή πάνω από το διπλάσιο του Days %. Έλεγξε το σύνολο δίπλα του.
+        </li>
+        <li class="note">
+          Το KPI μπαίνει από τον τύπο της καμπάνιας: Views στα Video, Impressions στα Display, Clicks στα υπόλοιπα. Το
+          αλλάζεις από τη λίστα, και το Target UTD ακολουθεί.
+        </li>
+        <li class="note">
+          Με report ανά μήνα, η αρχή είναι η 1η του πρώτου μήνα που έτρεξε η καμπάνια και το τέλος η τελευταία μέρα του
+          τελευταίου. Αν έτρεχε και τον τελευταίο μήνα του report, το τέλος είναι 31/12. Οι μήνες χωρίς κίνηση ανάμεσα δεν
+          μετράνε στις μέρες.
+        </li>
+        <SavedNote :is-kept="isKept" @clear="clear" />
+        <li class="note">
+          Το «Κατέβασε το Excel» βγάζει ένα αρχείο με ένα φύλλο για κάθε καρτέλα, με τις τιμές όπως είναι τώρα.
+        </li>
+      </ul>
+    </template>
+  </main>
+</template>
+
+<style scoped>
+.page {
+  min-height: 100dvh;
+  padding: 40px 32px 72px;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 28px;
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-title {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.report-meta {
+  margin-top: 6px;
+  color: var(--ink-soft);
+}
+
+.load-error {
+  max-width: 720px;
+  margin-bottom: 20px;
+  color: var(--wrong);
+  font-weight: 500;
+}
+
+.sheet {
+  margin-top: 12px;
+}
+
+.notes {
+  display: grid;
+  gap: 8px;
+  max-width: 720px;
+  margin: 20px 0 0;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  list-style: none;
+}
+
+.note-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  border: 1px solid var(--mark-edge);
+  border-radius: 4px;
+  background: var(--mark);
+  vertical-align: -2px;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 24px 16px 48px;
+  }
+
+  .page-title {
+    font-size: 24px;
+    line-height: 30px;
+  }
+}
+</style>

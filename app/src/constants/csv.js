@@ -1,0 +1,5 @@
+export const QUOTE = '"'
+export const SEPARATOR = ','
+export const LINE_FEED = '\n'
+export const CARRIAGE_RETURN = '\r'
+export const BYTE_ORDER_MARK = '\uFEFF'

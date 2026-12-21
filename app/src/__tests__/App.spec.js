@@ -1,0 +1,64 @@
+import { readFileSync } from 'node:fs'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createSSRApp } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import App from '../App.vue'
+import { saveSession } from '../model/session.js'
+import { dayOf } from '../util/days.js'
+import { createMemoryStorage } from './helpers/memoryStorage.js'
+
+const csvText = readFileSync(new URL('./fixtures/report-by-year.csv', import.meta.url), 'utf8')
+
+function pageWith(storage) {
+  vi.stubGlobal('window', { localStorage: storage })
+  return renderToString(createSSRApp(App))
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('the page', () => {
+  it('asks for a report when nothing was kept', async () => {
+    const page = await pageWith(createMemoryStorage())
+
+    expect(page).toContain('Campaign Checks')
+    expect(page).toContain('Σύρε εδώ το αρχείο .csv')
+    expect(page).not.toContain('Κατέβασε το Excel')
+  })
+
+  it('shows the kept report straight away, with the day it was loaded', async () => {
+    const storage = createMemoryStorage()
+    saveSession(storage, {
+      fileName: 'report.csv',
+      text: csvText,
+      loadedOn: dayOf(2026, 0, 5),
+      typedBySheet: {},
+      activeSheetName: '2025',
+    })
+
+    const page = await pageWith(storage)
+
+    expect(page).toContain('Demo | Search | Brand')
+    expect(page).toContain('report.csv · φορτώθηκε 5 Ιανουαρίου 2026 · περίοδος All time')
+    expect(page).toContain('Κατέβασε το Excel')
+    expect(page).toContain('κρατιούνται σε αυτόν τον browser')
+    expect(page).toContain('Καθάρισέ τα')
+    expect(page).not.toContain('Σύρε εδώ το αρχείο .csv')
+  })
+
+  it('shows what was typed before the refresh, in the tab it was typed in', async () => {
+    const storage = createMemoryStorage()
+    saveSession(storage, {
+      fileName: 'report.csv',
+      text: csvText,
+      loadedOn: dayOf(2026, 0, 5),
+      typedBySheet: { 2025: { 'Demo | Search | Brand': { totalCost: 4000, kpi: 'Impressions' } } },
+      activeSheetName: '2025',
+    })
+
+    const page = await pageWith(storage)
+
+    expect(page).toContain('value="4.000,00\u00a0€"')
+    expect(page).toContain('<select class="kpi-select" value="Impressions" aria-label="KPI, Demo | Search | Brand"')
+    expect(page).toContain('61.000')
+  })
+})
