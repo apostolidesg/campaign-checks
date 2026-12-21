@@ -43,7 +43,9 @@ defineProps({
 }
 
 .site-main {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   padding: 24px var(--site-pad) 56px;
   outline: none;
 }

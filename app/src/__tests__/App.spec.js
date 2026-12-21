@@ -27,7 +27,7 @@ describe('the site', () => {
     const page = await siteAt('/')
 
     expect(page).toContain('Δες πώς πάνε οι καμπάνιες σου.')
-    expect(page).toMatch(/<a[^>]*href="\/campaign-checks\/"[^>]*>\s*Ξεκίνα\s*<\/a>/)
+    expect(page).toMatch(/<a[^>]*href="\/campaign-checks\/"[^>]*>\s*Ξεκίνα\s*<svg[^>]*aria-hidden="true"/)
     expect(page).not.toContain('Δεν έχει φορτωθεί report ακόμα')
   })
 
