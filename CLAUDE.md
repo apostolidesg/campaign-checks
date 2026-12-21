@@ -12,6 +12,7 @@ Read `README.md` for what the tool is and why.
 - **Excel formats in lowercase**, e.g. `d-mmm-yy`.
 - **No new dependencies** and no changes to `package.json` unless asked.
 - **No comments in code** unless the why is not obvious.
-- **History lives in git.** Commit only when George asks; one commit per finished step,
-  with a message that says what changed and why. No session logs in files.
+- **History lives in git.** Commit and push at the end of every significant step: one commit per
+  finished step, with a message that says what changed and why. No co-author or assistant lines.
+  No session logs in files.
 - **Publishing the site is George's action.**

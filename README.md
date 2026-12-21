@@ -13,10 +13,18 @@ The result can be downloaded as Excel, so the team keeps working the way it does
 
 - Load the Google Ads CSV (campaigns, by year or by month). Nothing is sent anywhere.
 - One tab per year, plus "All years". The same columns, in the same order, as the workbook.
+- With a report by month, each campaign gets its dates from the months it ran.
+  Months with no activity in between do not count as days.
 - Type the total target and total cost; pick the KPI per campaign (clicks, impressions, views).
 - Days, percentages, budget left and the two checks are worked out by the page.
-- What you typed stays in the browser after a refresh.
+- The report and what you typed stay in the browser after a refresh. "Ξεκίνα από την αρχή" clears them.
 - Download everything as an `.xlsx`.
+
+## The report to download
+
+One file per year is enough: Google Ads → Campaigns → a date range of one year at most →
+Segment → Time → Month → the table's Download as `.csv`, with paused and removed campaigns included.
+A report by year (All time → Segment → Time → Year) also loads; it shows every year from 1/1 to 31/12.
 
 ## Run it
 
