@@ -1,4 +1,4 @@
-import { SESSION_KEY, SESSION_VERSION } from '../constants/session.js'
+import { FULL_STORAGE_ERRORS, SAVE, SESSION_KEY, SESSION_VERSION } from '../constants/session.js'
 import { settingsFrom } from './settings.js'
 
 const isText = (value) => typeof value === 'string'
@@ -20,9 +20,9 @@ export function saveSession(storage, { fileName, text, loadedOn, typedBySheet, a
   const session = { version: SESSION_VERSION, fileName, text, loadedOn, typedBySheet, activeSheetName, settings }
   try {
     storage.setItem(SESSION_KEY, JSON.stringify(session))
-    return true
-  } catch {
-    return false
+    return SAVE.KEPT
+  } catch (error) {
+    return FULL_STORAGE_ERRORS.includes(error?.name) ? SAVE.FULL : SAVE.REFUSED
   }
 }
 

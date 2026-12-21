@@ -78,6 +78,41 @@ describe('what was typed', () => {
   })
 })
 
+describe('KPI rows', () => {
+  const kpisOf = (workspace, campaign) =>
+    workspace.activeRows.value.filter((row) => row.plan === campaign).map((row) => row.kpi)
+
+  it('adds a row for another KPI and hides it again, also after a refresh', async () => {
+    const storage = createMemoryStorage()
+    const workspace = await workspaceWithReport(storage)
+    workspace.activeSheetName.value = '2025'
+
+    workspace.addKpi({ campaign: BRAND, kpi: 'Views' })
+    await nextTick()
+    expect(kpisOf(workspace, BRAND)).toEqual(['Clicks', 'Views'])
+    expect(kpisOf(useWorkspace(storage, monday), BRAND)).toEqual(['Clicks', 'Views'])
+
+    workspace.hideKpi({ campaign: BRAND, kpi: 'Clicks' })
+    await nextTick()
+    expect(kpisOf(workspace, BRAND)).toEqual(['Views'])
+  })
+
+  it('keeps a target for each KPI row and the one cost on all of them', async () => {
+    const workspace = await workspaceWithReport(createMemoryStorage())
+    workspace.activeSheetName.value = '2025'
+    workspace.addKpi({ campaign: BRAND, kpi: 'Views' })
+    workspace.setTyped({ campaign: BRAND, kpi: 'Views', key: 'totalTarget', value: 900 })
+    workspace.setTyped({ campaign: BRAND, kpi: 'Clicks', key: 'totalCost', value: 4000 })
+    await nextTick()
+
+    const rows = workspace.activeRows.value.filter((row) => row.plan === BRAND)
+    expect(rows.map((row) => [row.kpi, row.totalTarget, row.totalCost])).toEqual([
+      ['Clicks', null, 4000],
+      ['Views', 900, 4000],
+    ])
+  })
+})
+
 describe('after a refresh', () => {
   it('shows the same report, the same tab and what was typed', async () => {
     const storage = createMemoryStorage()
@@ -219,5 +254,25 @@ describe('a browser that keeps nothing', () => {
 
     expect(workspace.sheetNames.value).toEqual(TABS)
     expect(workspace.isKept.value).toBe(false)
+    expect(workspace.isStorageFull.value).toBe(false)
+  })
+})
+
+describe('a browser whose storage is full', () => {
+  it('still shows the report, says it is full, and forgets that on erase', async () => {
+    const fullStorage = {
+      ...createMemoryStorage(),
+      setItem() {
+        throw new DOMException('full', 'QuotaExceededError')
+      },
+    }
+    const workspace = await workspaceWithReport(fullStorage)
+
+    expect(workspace.sheetNames.value).toEqual(TABS)
+    expect(workspace.isKept.value).toBe(false)
+    expect(workspace.isStorageFull.value).toBe(true)
+
+    workspace.clear()
+    expect(workspace.isStorageFull.value).toBe(false)
   })
 })
