@@ -1,0 +1,9 @@
+# "ignore" skips the build when its command succeeds, so only the production branch is ever built.
+[build]
+  base = "app"
+  command = "npm test && npm run build"
+  publish = "dist"
+  ignore = "test \"$BRANCH\" != \"production\""
+
+[build.environment]
+  NODE_VERSION = "24"

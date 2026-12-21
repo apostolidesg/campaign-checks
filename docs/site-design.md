@@ -124,8 +124,10 @@ Left behind from the old gate: everything about previews, leads, sector packs, t
 the automatic design detector (it needs a program this Mac does not have, so it stays a pass by hand);
 the hashes of the security policy inside the HTML (the policy becomes a header).
 
-One gain from the headers: the policy can forbid the browser to send data anywhere from the site.
-Then "your file stays in your browser" is enforced by the browser itself. To be proven in a real browser.
+One gain from the headers: the policy forbids the browser to send data anywhere from the site.
+Then "your file stays in your browser" is enforced by the browser itself. Proven in Chrome on 2026-12-21 with a local server
+that applies `_headers`: the tool works, and every attempt to send or load from outside is refused.
+The Excel download under the policy is the one thing not tried yet.
 
 ## Publishing
 
@@ -162,7 +164,10 @@ Later: the tool takes the new colours; ready HTML without JavaScript, if we want
 
 - The company details to print on the privacy page (address, postcode, numbers). George confirms them at step 5.
 - Whether a free tool must show its register number by law is a question for the lawyer. Until then it stays on the privacy page.
-- Whether the Lighthouse step needs a line in `package.json`. Checked at step 9.
+- The Lighthouse step needs a line in `package.json` (Netlify's docs: a plugin from npm goes into `devDependencies`). George says yes or no at step 9.
+- To see on the first publish, because Netlify's docs do not say: that the `noindex` header reaches the tool's address when the app answers it; that the build is skipped on every branch but `production`; that Node 24 builds.
+- `index.html` still tells search engines to stay away from every page. That line comes off when each page sets its own head, before the first publish.
+- After a new publish, a page left open asks for files that no longer exist and its next link does nothing. The app should reload when that happens.
 - The branch `ui-ux-research` gives the tool a frame like an admin app: a sidebar and three sections (campaigns, load a report, how it works), kept after a `#` in the address. That lives well beside the router, and the sections can become addresses of their own later.
   - Step 1 moves `App.vue`, and that branch rewrites it. If the branch is going into `main`, it goes in first and step 1 starts from there. Otherwise the two are joined by hand.
   - That branch has its own teal for the tool (`#0f6b63`) and the tool's older grey and ink. The landing has the tokens above. Before the first publish one set is chosen for both. The landing's set keeps 7:1 for every text.

@@ -12,3 +12,5 @@ export const PATH = {
 }
 
 export const ANY_OTHER_PATH = '/:pathMatch(.*)*'
+
+export const SEARCHABLE_PATHS = [PATH.LANDING, PATH.PRIVACY]

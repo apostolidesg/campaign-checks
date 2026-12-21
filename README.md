@@ -63,3 +63,10 @@ The app is the whole site of algiodev.gr. Each address is a page in `app/src/pag
 
 The server must answer every address with `index.html`; the app picks the page. `npm run dev` and
 `npm run preview` already do. The design of the site is in `docs/site-design.md`.
+
+## Server files
+
+`app/public` holds what Netlify reads next to the built pages: `_headers` (the security policy: the pages load
+only the site's own files and may not send anything anywhere), `_redirects` (one host, and every address answered
+by the app), `robots.txt`, `sitemap.xml`, `security.txt`. `netlify.toml` at the root says how Netlify builds: tests
+first, then the build, and only on the `production` branch. `npm run preview` does not apply `_headers`.

@@ -1,0 +1,8 @@
+# One host: https://algiodev.gr. Keep the www rules only while the bare domain is the primary one in Netlify.
+https://www.algiodev.gr/*          https://algiodev.gr/:splat  301!
+http://www.algiodev.gr/*           https://algiodev.gr/:splat  301!
+https://algiodev-gr.netlify.app/*  https://algiodev.gr/:splat  301!
+# Netlify did not serve the hidden .well-known folder (404 live, Oct 2026), so the root copy answers there.
+/.well-known/security.txt          /security.txt               200
+# Every other address is a page of the app. No "!": a real file always wins.
+/*                                 /index.html                 200
