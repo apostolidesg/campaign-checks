@@ -1,11 +1,14 @@
 <script setup>
 import { RouterLink } from 'vue-router'
-import { PATH } from '../constants/routes.js'
+import { useTexts } from '../composables/useTexts.js'
+import { PAGE } from '../constants/routes.js'
 import { SITE_NAME } from '../constants/site.js'
+
+const { pathTo } = useTexts()
 </script>
 
 <template>
-  <RouterLink :to="PATH.LANDING" class="site-name">{{ SITE_NAME }}</RouterLink>
+  <RouterLink :to="pathTo(PAGE.LANDING)" class="site-name">{{ SITE_NAME }}</RouterLink>
 </template>
 
 <style scoped>

@@ -28,4 +28,21 @@ export const TEXTS_EN = {
     note: 'For Google Ads reports. No sign-up. Your file stays in your browser.',
     caption: 'An example with made-up campaigns.',
   },
+  site: {
+    skipLink: 'Skip to content',
+    languageLabel: 'Language',
+  },
+  footer: {
+    company: 'ALGIO DEV E.E.',
+    town: 'Vrilissia',
+    privacy: 'Company and privacy',
+  },
+  privacy: {
+    title: 'Company and privacy',
+    home: 'Home',
+  },
+  notFound: {
+    title: 'Page not found',
+    home: 'Go to the home page',
+  },
 }

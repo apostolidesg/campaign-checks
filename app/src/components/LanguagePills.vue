@@ -1,19 +1,16 @@
 <script setup>
 import { RouterLink } from 'vue-router'
-import { LANGUAGE, LANGUAGES } from '../constants/languages.js'
-import { LANGUAGE_NAV_LABEL } from '../constants/site.js'
+import { useTexts } from '../composables/useTexts.js'
 
-defineProps({
-  language: { type: String, default: LANGUAGE.EL },
-})
+const { language, languages, texts } = useTexts()
 </script>
 
 <template>
-  <nav class="language-pills" :aria-label="LANGUAGE_NAV_LABEL">
+  <nav class="language-pills" :aria-label="texts.site.languageLabel">
     <RouterLink
-      v-for="item in LANGUAGES"
+      v-for="item in languages"
       :key="item.code"
-      :to="item.home"
+      :to="item.path"
       class="language-pill"
       :class="{ 'language-pill--active': item.code === language }"
       :lang="item.code"

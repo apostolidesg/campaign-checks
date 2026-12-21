@@ -1,14 +1,9 @@
 <script setup>
-import { LANGUAGE } from '../constants/languages.js'
 import { MAIN_ID } from '../constants/site.js'
 import LanguagePills from './LanguagePills.vue'
 import SiteFooter from './SiteFooter.vue'
 import SiteName from './SiteName.vue'
 import SkipLink from './SkipLink.vue'
-
-defineProps({
-  language: { type: String, default: LANGUAGE.EL },
-})
 </script>
 
 <template>
@@ -16,7 +11,7 @@ defineProps({
     <SkipLink />
     <header class="site-top">
       <SiteName />
-      <LanguagePills :language="language" />
+      <LanguagePills />
     </header>
     <main :id="MAIN_ID" class="site-main" tabindex="-1">
       <slot />

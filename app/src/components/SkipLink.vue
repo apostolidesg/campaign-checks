@@ -1,5 +1,8 @@
 <script setup>
-import { MAIN_ID, SKIP_LINK_TEXT } from '../constants/site.js'
+import { useTexts } from '../composables/useTexts.js'
+import { MAIN_ID } from '../constants/site.js'
+
+const { texts } = useTexts()
 
 function skipToMain() {
   document.getElementById(MAIN_ID)?.focus()
@@ -7,5 +10,5 @@ function skipToMain() {
 </script>
 
 <template>
-  <a :href="`#${MAIN_ID}`" class="skip-link" @click.prevent="skipToMain">{{ SKIP_LINK_TEXT }}</a>
+  <a :href="`#${MAIN_ID}`" class="skip-link" @click.prevent="skipToMain">{{ texts.site.skipLink }}</a>
 </template>

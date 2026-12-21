@@ -32,4 +32,21 @@ export const TEXTS_EL = {
     note: ['Για ', { en: 'reports' }, ' του ', { en: 'Google Ads' }, '. Χωρίς εγγραφή. Το αρχείο μένει στον ', { en: 'browser' }, ' σου.'],
     caption: 'Παράδειγμα με φανταστικές καμπάνιες.',
   },
+  site: {
+    skipLink: 'Μετάβαση στο περιεχόμενο',
+    languageLabel: 'Γλώσσα / Language',
+  },
+  footer: {
+    company: 'ALGIO DEV Ε.Ε.',
+    town: 'Βριλήσσια',
+    privacy: 'Στοιχεία και απόρρητο',
+  },
+  privacy: {
+    title: 'Στοιχεία και απόρρητο',
+    home: 'Αρχική',
+  },
+  notFound: {
+    title: 'Η σελίδα δεν βρέθηκε',
+    home: 'Πήγαινε στην αρχική',
+  },
 }

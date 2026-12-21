@@ -6,6 +6,6 @@ export const LANGUAGE = {
 export const DEFAULT_LANGUAGE = LANGUAGE.EL
 
 export const LANGUAGES = [
-  { code: LANGUAGE.EL, short: 'ελ', name: 'Ελληνικά', home: '/' },
-  { code: LANGUAGE.EN, short: 'en', name: 'English', home: '/en/' },
+  { code: LANGUAGE.EL, short: 'ελ', name: 'Ελληνικά' },
+  { code: LANGUAGE.EN, short: 'en', name: 'English' },
 ]

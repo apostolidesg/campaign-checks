@@ -1,17 +1,20 @@
 <script setup>
 import { RouterLink } from 'vue-router'
-import { PATH } from '../constants/routes.js'
-import { COMPANY_NAME, COMPANY_TOWN, CONTACT_EMAIL, MAIL_LINK, PRIVACY_LINK_TEXT } from '../constants/site.js'
+import { useTexts } from '../composables/useTexts.js'
+import { PAGE } from '../constants/routes.js'
+import { CONTACT_EMAIL, MAIL_LINK } from '../constants/site.js'
+
+const { texts, pathTo } = useTexts()
 </script>
 
 <template>
   <footer class="site-footer">
     <p class="site-footer-group">
-      <span>{{ COMPANY_NAME }}</span>
-      <span>{{ COMPANY_TOWN }}</span>
+      <span>{{ texts.footer.company }}</span>
+      <span>{{ texts.footer.town }}</span>
     </p>
     <p class="site-footer-group">
-      <RouterLink :to="PATH.PRIVACY" class="site-footer-link">{{ PRIVACY_LINK_TEXT }}</RouterLink>
+      <RouterLink :to="pathTo(PAGE.PRIVACY)" class="site-footer-link">{{ texts.footer.privacy }}</RouterLink>
       <a :href="MAIL_LINK" class="site-footer-link" lang="en">{{ CONTACT_EMAIL }}</a>
     </p>
   </footer>

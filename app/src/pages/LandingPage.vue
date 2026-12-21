@@ -1,25 +1,26 @@
 <script setup>
+import { computed } from 'vue'
 import ExampleTable from '../components/ExampleTable.vue'
 import LandingHero from '../components/LandingHero.vue'
 import SiteLayout from '../components/SiteLayout.vue'
-import { LANGUAGE } from '../constants/languages.js'
-import { LANDING_TEXT } from '../constants/landingText.js'
-import { PATH } from '../constants/routes.js'
+import { useTexts } from '../composables/useTexts.js'
+import { PAGE } from '../constants/routes.js'
 import { exampleRows } from '../model/exampleRows.js'
 
-const rows = exampleRows(LANGUAGE.EL)
+const { language, texts, pathTo } = useTexts()
+const rows = computed(() => exampleRows(language.value))
 </script>
 
 <template>
   <SiteLayout>
     <LandingHero
-      :title="LANDING_TEXT.title"
-      :description="LANDING_TEXT.description"
-      :start-label="LANDING_TEXT.start"
-      :start-to="PATH.TOOL"
-      :note="LANDING_TEXT.note"
+      :title="texts.landing.title"
+      :description="texts.landing.description"
+      :start-label="texts.landing.start"
+      :start-to="pathTo(PAGE.TOOL)"
+      :note="texts.landing.note"
     >
-      <ExampleTable :rows="rows" :caption="LANDING_TEXT.caption" />
+      <ExampleTable :rows="rows" :caption="texts.landing.caption" />
     </LandingHero>
   </SiteLayout>
 </template>

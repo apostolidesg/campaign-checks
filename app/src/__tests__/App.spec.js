@@ -16,6 +16,12 @@ async function siteAt(address) {
   return renderToString(app)
 }
 
+const GREEK_LETTER = /[\u0370-\u03ff\u1f00-\u1fff]/
+
+function withoutGreekPill(page) {
+  return page.replace(/<a [^>]*lang="el"[^>]*>[\s\S]*?<\/a>/, '')
+}
+
 function mainHeadings(page) {
   return page.match(/<h1[\s>]/g) ?? []
 }
@@ -59,5 +65,23 @@ describe('the site', () => {
       expect(mainHeadings(page), address).toHaveLength(1)
       expect(page.match(/<main[\s>]/g), address).toHaveLength(1)
     }
+  })
+
+  it('speaks only English at the English addresses, apart from the pill that leads to Greek', async () => {
+    for (const address of ['/en/', '/en/privacy/', '/en/kati/']) {
+      const page = await siteAt(address)
+
+      expect(withoutGreekPill(page), address).not.toMatch(GREEK_LETTER)
+      expect(page, address).toMatch(/<a [^>]*aria-current="true"[^>]*lang="en"|<a [^>]*lang="en"[^>]*aria-current="true"/)
+    }
+  })
+
+  it('shows the English landing, with the example in English', async () => {
+    const page = await siteAt('/en/')
+
+    expect(page).toContain('See how your campaigns are doing.')
+    expect(page).toMatch(/<a[^>]*href="\/campaign-checks\/"[^>]*>\s*Start\s*<svg/)
+    expect(page).toContain('YouTube · Spring')
+    expect(page).toContain('An example with made-up campaigns.')
   })
 })
