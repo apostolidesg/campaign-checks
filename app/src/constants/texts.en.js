@@ -43,6 +43,7 @@ export const TEXTS_EN = {
   },
   notFound: {
     title: 'Page not found',
+    text: 'This address does not lead to a page. It may have changed, or been mistyped.',
     home: 'Go to the home page',
   },
 }
