@@ -49,6 +49,10 @@ function addChosen(event, campaign) {
 <template>
   <div :id="panelId" class="pacing-panel" role="tabpanel" :aria-labelledby="labelledBy">
     <div class="pacing-toolbar">
+      <p class="pacing-legend">
+        <span class="legend-mark" aria-hidden="true"></span>
+        Η κάθετη γραμμή στις μπάρες δείχνει πού θα έπρεπε να είναι, με βάση τις μέρες που πέρασαν.
+      </p>
       <button type="button" class="quiet-button" @click="toggleAll">
         {{ isAllOpen ? 'Κλείσε όλες τις καμπάνιες' : 'Άνοιξε όλες τις καμπάνιες' }}
       </button>
@@ -62,7 +66,7 @@ function addChosen(event, campaign) {
             <th scope="col" class="head">Περίοδος</th>
             <th scope="col" class="head">Σύνολο</th>
             <th scope="col" class="head">Μέχρι σήμερα</th>
-            <th scope="col" class="head head--progress">Πρόοδος <span class="head-note">| = πού θα έπρεπε να είναι</span></th>
+            <th scope="col" class="head head--progress">Πρόοδος</th>
             <th scope="col" class="head">Υπόλοιπο</th>
             <th scope="col" class="head">Κατάσταση</th>
           </tr>
@@ -162,8 +166,25 @@ function addChosen(event, campaign) {
 <style scoped>
 .pacing-toolbar {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
   margin-bottom: 8px;
+}
+
+.pacing-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.legend-mark {
+  width: 2px;
+  height: 14px;
+  background: var(--ink);
 }
 
 .quiet-button {
@@ -196,7 +217,7 @@ function addChosen(event, campaign) {
 }
 
 .head {
-  padding: 12px 14px;
+  padding: 12px 8px;
   border-bottom: 1px solid var(--line-strong);
   background: var(--well);
   color: var(--ink-soft);
@@ -210,20 +231,23 @@ function addChosen(event, campaign) {
   text-align: left;
 }
 
-.head-note {
-  font-weight: 400;
-}
-
 .cell {
-  padding: 10px 14px;
+  padding: 10px 8px;
   text-align: center;
   vertical-align: middle;
   white-space: nowrap;
 }
 
 .cell--name {
+  min-width: 160px;
+  max-width: 240px;
   text-align: left;
   font-weight: 400;
+  white-space: normal;
+}
+
+.pacing-table :deep(.number-input) {
+  width: 100px;
 }
 
 .cell--number {

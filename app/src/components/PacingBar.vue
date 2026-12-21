@@ -42,7 +42,7 @@ const spoken = computed(() => {
   grid-template-columns: 44px 1fr;
   align-items: center;
   gap: 8px;
-  min-width: 140px;
+  min-width: 120px;
 }
 
 .pacing-value {
