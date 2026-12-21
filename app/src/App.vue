@@ -8,6 +8,7 @@ import HelpPage from './components/HelpPage.vue'
 import ImportPage from './components/ImportPage.vue'
 import OverviewPage from './components/OverviewPage.vue'
 import PageHeader from './components/PageHeader.vue'
+import PageMessages from './components/PageMessages.vue'
 import SettingsPage from './components/SettingsPage.vue'
 import PacingTable from './components/PacingTable.vue'
 import SheetTabs from './components/SheetTabs.vue'
@@ -15,6 +16,7 @@ import { useDocumentTitle } from './composables/useDocumentTitle.js'
 import { useSection } from './composables/useSection.js'
 import { useWorkspace } from './composables/useWorkspace.js'
 import { attentionOf } from './model/attention.js'
+import { loadedText, problemOf, rejectionText } from './model/loadMessages.js'
 import { NAV_ITEMS, SECTION, SHEET_DESCRIPTIONS, SHEET_SECTIONS } from './constants/sections.js'
 import { META_SEPARATOR } from './constants/sheet.js'
 import { PANEL_ID } from './constants/tabs.js'
@@ -30,6 +32,8 @@ import { writeXlsx } from './util/xlsx.js'
 const today = todayAsDay()
 const isDraggingOver = ref(false)
 const wasCleared = ref(false)
+const loadProblem = ref(null)
+const lastLoad = ref(null)
 
 const {
   report,
@@ -81,14 +85,27 @@ const reportMeta = computed(() =>
   [report.value.fileName, `περίοδος ${report.value.period}`, `σήμερα ${formatLongDate(today)}`].join(META_SEPARATOR),
 )
 
+const rejection = computed(() =>
+  rejectedFileName.value === '' ? '' : rejectionText(loadProblem.value, rejectedFileName.value, report.value !== null),
+)
+const loadedMessage = computed(() => (lastLoad.value === null ? '' : loadedText(lastLoad.value)))
+
 async function loadFile(file) {
-  loadReport(file.name, await file.text())
-  if (report.value !== null) wasCleared.value = false
-  if (rejectedFileName.value === '') go(SECTION.OVERVIEW)
+  const isReplace = report.value !== null
+  const text = await file.text()
+  loadReport(file.name, text)
+  if (rejectedFileName.value !== '') {
+    loadProblem.value = problemOf(file.name, text)
+    return
+  }
+  wasCleared.value = false
+  lastLoad.value = { fileName: file.name, period: report.value.period, isReplace }
+  go(SECTION.OVERVIEW)
 }
 
 function startOver() {
   clear()
+  lastLoad.value = null
   wasCleared.value = true
   go(SECTION.OVERVIEW)
 }
@@ -121,6 +138,8 @@ function downloadExcel() {
     <AppSidebar :section="shownSection" @go="go" />
 
     <main id="main" ref="mainElement" class="page" tabindex="-1">
+      <PageMessages :rejection="rejection" :loaded="loadedMessage" @dismiss="lastLoad = null" />
+
       <OverviewPage
         v-if="shownSection === SECTION.OVERVIEW"
         :report="report"
@@ -137,7 +156,6 @@ function downloadExcel() {
         v-else-if="shownSection === SECTION.IMPORT"
         :report="report"
         :sheet-names="sheetNames"
-        :rejected-file-name="rejectedFileName"
         :is-dragging-over="isDraggingOver"
         :is-kept="isKept"
         @file="loadFile"
@@ -164,10 +182,6 @@ function downloadExcel() {
           </template>
         </PageHeader>
 
-        <p v-if="rejectedFileName" class="load-error" role="alert">
-          Το «{{ rejectedFileName }}» δεν είναι Campaign report, οπότε έμεινε το προηγούμενο. Χρειάζεται ο πίνακας των
-          Campaigns σε .csv, με στήλες Campaign και Clicks.
-        </p>
 
         <SheetTabs v-model="activeSheetName" :names="sheetNames" :panel-id="PANEL_ID" />
 
@@ -217,13 +231,6 @@ function downloadExcel() {
   min-width: 0;
   outline: none;
   padding: 32px 32px 72px;
-}
-
-.load-error {
-  max-width: 720px;
-  margin-bottom: 20px;
-  color: var(--wrong);
-  font-weight: 500;
 }
 
 .sheet {

@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { PREVIEW_ROW_COUNT } from '../constants/googleAds.js'
+import { ACCEPTED_FORMAT_TEXT } from '../constants/load.js'
 import { reportPreview } from '../model/reportPreview.js'
 import CurrentData from './CurrentData.vue'
 import FileButton from './FileButton.vue'
@@ -9,7 +10,6 @@ import PageHeader from './PageHeader.vue'
 const props = defineProps({
   report: { type: Object, default: null },
   sheetNames: { type: Array, default: () => [] },
-  rejectedFileName: { type: String, default: '' },
   isDraggingOver: { type: Boolean, default: false },
   isKept: { type: Boolean, default: false },
 })
@@ -30,14 +30,11 @@ const preview = computed(() => (props.report === null ? null : reportPreview(pro
         <h2 id="file-title" class="card-title">Αρχείο</h2>
         <div class="drop-area" :class="{ 'drop-area--over': isDraggingOver }">
           <p class="drop-text">Σύρε εδώ το αρχείο .csv</p>
+          <p class="drop-format">{{ ACCEPTED_FORMAT_TEXT }}</p>
           <FileButton :label="report ? 'Διάλεξε άλλο αρχείο' : 'Διάλεξε αρχείο'" is-primary @file="emit('file', $event)" />
         </div>
 
-        <p v-if="rejectedFileName" class="notice notice--wrong" role="alert">
-          Το «{{ rejectedFileName }}» δεν είναι Campaign report: δεν βρήκα καμπάνιες με στήλες Campaign και Clicks.
-          Κατέβασε τον πίνακα των Campaigns, όχι το γράφημα.
-        </p>
-        <p v-else-if="report && isKept" class="notice notice--kept">
+        <p v-if="report && isKept" class="notice notice--kept">
           Το report και όσα γράφεις κρατιούνται σε αυτόν τον browser, και μένουν μετά από ανανέωση. Αν φορτώσεις νεότερο
           report, τα σύνολα που έγραψες μένουν.
         </p>
@@ -154,6 +151,13 @@ const preview = computed(() => (props.report === null ? null : reportPreview(pro
 
 .drop-text {
   font-weight: 600;
+}
+
+.drop-format {
+  margin-top: -8px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  text-align: center;
 }
 
 .notice {
