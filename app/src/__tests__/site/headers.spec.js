@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import buildSettings from '../../../vite.config.js'
-import { PATH } from '../../constants/routes.js'
+import { DEFAULT_LANGUAGE } from '../../constants/languages.js'
+import { PAGE } from '../../constants/routes.js'
+import { pathOf, siteAddresses } from '../../util/addresses.js'
 import { headersFor, readHeaderRules, readRepoFile } from '../helpers/siteFiles.js'
 
 const ANY_ENDING = '*'
@@ -25,9 +27,12 @@ function canMatchTheSameAddress(one, other) {
   return startOf(one).startsWith(startOf(other)) || startOf(other).startsWith(startOf(one))
 }
 
+const LANDING = pathOf(PAGE.LANDING, DEFAULT_LANGUAGE)
+const TOOL = pathOf(PAGE.TOOL, DEFAULT_LANGUAGE)
+
 describe('the security headers', () => {
   it('let every page load only what the site itself serves', () => {
-    for (const path of Object.values(PATH)) {
+    for (const { path } of siteAddresses()) {
       expect(policyOf(path), path).toEqual({
         'default-src': ["'none'"],
         'script-src': ["'self'"],
@@ -43,7 +48,7 @@ describe('the security headers', () => {
   })
 
   it('forbid the browser to send anything anywhere, so the report stays in the browser', () => {
-    const policy = headersFor(PATH.TOOL)['Content-Security-Policy']
+    const policy = headersFor(TOOL)['Content-Security-Policy']
 
     expect(policy).toContain("connect-src 'none'")
     expect(policy).toContain("form-action 'none'")
@@ -65,7 +70,7 @@ describe('the security headers', () => {
   })
 
   it('keep the site out of frames and the connection on https', () => {
-    const headers = headersFor(PATH.LANDING)
+    const headers = headersFor(LANDING)
 
     expect(headers['Strict-Transport-Security']).toBe('max-age=31536000')
     expect(headers['X-Frame-Options']).toBe('DENY')
@@ -76,14 +81,14 @@ describe('the security headers', () => {
   })
 
   it('ask for no feature of the device', () => {
-    expect(headersFor(PATH.LANDING)['Permissions-Policy']).toBe(
+    expect(headersFor(LANDING)['Permissions-Policy']).toBe(
       'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), browsing-topics=()',
     )
   })
 
   it('let the browser keep the built files, whose names change when their content does', () => {
     expect(headersFor('/assets/index-abc123.js')['Cache-Control']).toBe('public, max-age=31536000, immutable')
-    expect(headersFor(PATH.LANDING)['Cache-Control']).toBeUndefined()
+    expect(headersFor(LANDING)['Cache-Control']).toBeUndefined()
   })
 
   it('name each header in one rule only, among rules that can match the same address', () => {

@@ -166,7 +166,7 @@ Later: ready HTML without JavaScript, if we want it.
 - The Lighthouse step needs a line in `package.json` (Netlify's docs: a plugin from npm goes into `devDependencies`). George says yes or no at step 9.
 - To see on the first publish, because Netlify's docs do not say: that the `noindex` header reaches the tool's address when the app answers it; that the build is skipped on every branch but `production`; that Node 24 builds.
 - Each page now sets its own head: title, description, language, the address to prefer, the pair of language links. The page shell no longer says `noindex`; it says nothing to search engines, because a search engine that reads `noindex` in the shell does not run the app to see it taken back. The tool and the "not found" page add `noindex` themselves when they open, next to the header the server sends for the tool. The sitemap lists the four pages meant to be found, each with its pair.
-- After a new publish, a page left open asks for files that no longer exist and its next link does nothing. The app should reload when that happens.
+- After a new publish, a page left open asks for files that no longer exist. The site then asks the server for the address afresh, so the visitor lands where they were going. It does not try again when the very first page of a visit fails, so it cannot go round in circles. Seen in Chrome with an imitated publish.
 - The tool's admin frame (sidebar, pages of its own after the `#` in the address) came in from the branch `ui-ux-research` on 2026-12-21. It is the page of `/campaign-checks/`. Its pages can become addresses of their own later.
   - One set of colours for both, the landing's (2026-12-21). Every text holds 7:1, except the tool's coloured words: teal links 6.9:1, teal on its tint 6.5:1, red on its tint 6.1:1, amber 5.8:1. All above 4.5:1.
   - When the page changes, the site names the tab after it and moves focus to its main heading; it does not move focus when the site first opens. Inside the tool, the tool does both for its own pages. A change of language counts as a change of page.
@@ -175,6 +175,7 @@ Later: ready HTML without JavaScript, if we want it.
   - The language mechanism is built (step 4, the part that does not show): `/en/` and `/en/privacy/` exist, anything else under `/en/` is the "not found" page in English, the texts are one file per language and pages read them with `useTexts()`. The pieces of the site still show their Greek words at the English addresses until they are tied to the texts. `/en/campaign-checks/` waits for step 8; until then the English landing leads to the Greek tool.
   - The titles and descriptions of the pages are written, in `constants/texts.*.js` under `head`. The landing's are made of the agreed words; George has not read them yet.
   - The tab icon is the three bars on the accent colour. It is one SVG file; no PNG and no Apple touch icon yet.
+  - Step 7, the tests of the pages, is in `__tests__/site/pages.spec.js`: headings in order, the skip link first, links that lead to a page that exists, every picture described or hidden, no form on the pages meant to be found, nothing loaded from another site.
 
 ## Not part of this
 

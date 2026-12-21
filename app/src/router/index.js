@@ -30,5 +30,9 @@ export function createAppRouter(history, page) {
     if (!isFirstPage) nextTick(() => page.focusMainHeading())
   })
 
+  router.onError((error, to, from) => {
+    if (from !== START_LOCATION) page.openAfresh(to.fullPath)
+  })
+
   return router
 }

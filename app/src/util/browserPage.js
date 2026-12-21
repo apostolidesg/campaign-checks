@@ -16,6 +16,9 @@ export function browserPage() {
         document.head.append(element)
       }
     },
+    openAfresh(address) {
+      window.location.assign(address)
+    },
     focusMainHeading() {
       const heading = document.querySelector(MAIN_HEADING)
       if (heading === null) return

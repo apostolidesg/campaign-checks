@@ -114,6 +114,15 @@ describe('the head of the page in the browser', () => {
 })
 
 describe('the page in the browser', () => {
+  it('asks the server for an address afresh', () => {
+    const asked = []
+    vi.stubGlobal('window', { location: { assign: (address) => asked.push(address) } })
+
+    browserPage().openAfresh('/campaign-checks/#tables')
+
+    expect(asked).toEqual(['/campaign-checks/#tables'])
+  })
+
   it('puts focus on the main heading, which it first lets take focus', () => {
     const heading = headingWith({})
     const fake = documentWith(heading)
