@@ -161,7 +161,8 @@ Later: ready HTML without JavaScript, if we want it.
 
 ## Open
 
-- The company details to print on the privacy page (address, postcode, numbers). George confirms them at step 5.
+- The texts of the privacy page are written, in both languages (`privacy.*` in the texts; the two numbers of the company in `constants/company.js`). The company details are the ones the live page prints today. George reads the whole text and confirms the details before the first publish. It was not written by a lawyer.
+- The live privacy page also explains the emails the company sent to businesses, and promises to delete their details 60 days after the last email. The new page says nothing of that. If such emails went out, a short section about them has to stay until the 60 days have passed. George answers before the first publish.
 - Whether a free tool must show its register number by law is a question for the lawyer. Until then it stays on the privacy page.
 - The Lighthouse step needs a line in `package.json` (Netlify's docs: a plugin from npm goes into `devDependencies`). George says yes or no at step 9.
 - To see on the first publish, because Netlify's docs do not say: that the `noindex` header reaches the tool's address when the app answers it; that the build is skipped on every branch but `production`; that Node 24 builds.
