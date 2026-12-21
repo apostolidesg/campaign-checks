@@ -67,6 +67,22 @@ describe('the page', () => {
     expect(page).toMatch(/scope="col"[^>]*>\s*Plan\s*</)
   })
 
+  it('draws the checks and shows a negative budget in red', async () => {
+    const storage = createMemoryStorage()
+    saveSession(storage, {
+      fileName: 'report.csv',
+      text: csvText,
+      loadedOn: dayOf(2026, 0, 5),
+      typedBySheet: { 2025: { 'Demo | Search | Brand': { totalCost: 100, totalTarget: 1000 } } },
+      activeSheetName: '2025',
+    })
+
+    const page = await pageWith(storage)
+
+    expect(page).toMatch(/class="[^"]*cell--(passed|failed)[^"]*"[^>]*><span class="check"[^>]*><svg class="check-mark"[^>]*aria-hidden="true"/)
+    expect(page).toMatch(/class="[^"]*cell--negative[^"]*"[^>]*><!--\[-->-[\d.]+,\d{2}\s€/)
+  })
+
   it('shows what was typed before the refresh, in the tab it was typed in', async () => {
     const storage = createMemoryStorage()
     saveSession(storage, {

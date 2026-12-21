@@ -2,8 +2,11 @@
 import { computed, ref, useTemplateRef } from 'vue'
 import { useScrollEdges } from '../composables/useScrollEdges.js'
 import { COLUMN_GROUPS, COLUMNS, PLAN_KEY, SHARED_WHEN_SAME_KEYS } from '../constants/columns.js'
+import { TONE } from '../constants/tones.js'
+import { cellTone } from '../model/cellTone.js'
 import { tableLayout } from '../model/tableLayout.js'
 import { formatCell } from '../util/format.js'
+import CheckMark from './CheckMark.vue'
 import KpiSelect from './KpiSelect.vue'
 import TotalInput from './TotalInput.vue'
 
@@ -51,6 +54,7 @@ const bodyRows = computed(() =>
     plan: row.plan,
     cells: layout.value.columns.map((column) => {
       const isWarning = row.warnings.includes(column.key)
+      const tone = cellTone(row[column.key], column.kind)
       return {
         key: column.key,
         kind: column.kind,
@@ -61,7 +65,9 @@ const bodyRows = computed(() =>
         isTyped: Boolean(column.typed),
         choices: column.choices ?? null,
         isWarning,
-        classes: { 'cell--group-start': column.startsGroup, 'cell--warning': isWarning },
+        isCheck: tone === TONE.PASSED || tone === TONE.FAILED,
+        isPassed: tone === TONE.PASSED,
+        classes: { 'cell--group-start': column.startsGroup, 'cell--warning': isWarning, [`cell--${tone}`]: tone !== null },
       }
     }),
   })),
@@ -127,6 +133,10 @@ const bodyRows = computed(() =>
                     :label="cell.inputLabel"
                     @change="emit('typed', { campaign: row.plan, key: cell.key, value: $event })"
                   />
+                  <span v-else-if="cell.isCheck" class="check">
+                    <CheckMark :is-passed="cell.isPassed" />
+                    {{ cell.text }}
+                  </span>
                   <template v-else>{{ cell.text }}</template>
                   <span v-if="cell.isWarning" class="visually-hidden">Απέχει πολύ από το Days %</span>
                 </td>
@@ -266,7 +276,26 @@ const bodyRows = computed(() =>
   box-shadow: 10px 0 10px -8px var(--shade);
 }
 
+.cell--passed {
+  color: var(--right);
+  font-weight: 600;
+}
+
+.cell--failed,
+.cell--negative {
+  color: var(--wrong);
+  font-weight: 600;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: bottom;
+}
+
 .cell--warning {
+  position: relative;
   background: var(--mark);
   animation: mark-in 520ms var(--ease-out);
 }
@@ -279,6 +308,17 @@ const bodyRows = computed(() =>
   margin-top: 12px;
   color: var(--wrong);
   font-weight: 500;
+}
+
+.cell--warning::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--ink-soft);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
 }
 
 @keyframes mark-in {

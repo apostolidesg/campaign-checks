@@ -195,13 +195,26 @@ function downloadExcel() {
 
 .note-swatch {
   display: inline-block;
+  position: relative;
   width: 14px;
   height: 14px;
   margin-right: 6px;
+  overflow: hidden;
   border: 1px solid var(--mark-edge);
   border-radius: 4px;
   background: var(--mark);
   vertical-align: -2px;
+}
+
+.note-swatch::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 6px;
+  background: var(--ink-soft);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
 }
 
 @media (max-width: 640px) {
