@@ -8,6 +8,7 @@ import HelpPage from './components/HelpPage.vue'
 import ImportPage from './components/ImportPage.vue'
 import OverviewPage from './components/OverviewPage.vue'
 import PageHeader from './components/PageHeader.vue'
+import SettingsPage from './components/SettingsPage.vue'
 import PacingTable from './components/PacingTable.vue'
 import SheetTabs from './components/SheetTabs.vue'
 import { useDocumentTitle } from './composables/useDocumentTitle.js'
@@ -27,6 +28,7 @@ import { writeXlsx } from './util/xlsx.js'
 
 const today = todayAsDay()
 const isDraggingOver = ref(false)
+const wasCleared = ref(false)
 
 const {
   report,
@@ -34,7 +36,6 @@ const {
   activeSheetName,
   isKept,
   settings,
-  isByDay,
   sheetNames,
   computedSheets,
   activeRows,
@@ -72,12 +73,14 @@ const reportMeta = computed(() =>
 
 async function loadFile(file) {
   loadReport(file.name, await file.text())
+  if (report.value !== null) wasCleared.value = false
   if (rejectedFileName.value === '') go(SECTION.TABLES)
 }
 
 function startOver() {
   clear()
-  go(SECTION.IMPORT)
+  wasCleared.value = true
+  go(SECTION.OVERVIEW)
 }
 
 function loadDroppedFile(event) {
@@ -105,13 +108,14 @@ function downloadExcel() {
   >
     <a href="#main" class="skip-link" @click.prevent="skipToMain">Μετάβαση στο περιεχόμενο</a>
 
-    <AppSidebar :section="shownSection" :has-report="report !== null" @go="go" @clear="startOver" />
+    <AppSidebar :section="shownSection" @go="go" />
 
     <main id="main" ref="mainElement" class="page" tabindex="-1">
       <OverviewPage
         v-if="shownSection === SECTION.OVERVIEW"
         :report="report"
         :sheet-names="sheetNames"
+        :was-cleared="wasCleared"
         @go="go"
       />
 
@@ -122,11 +126,18 @@ function downloadExcel() {
         :rejected-file-name="rejectedFileName"
         :is-dragging-over="isDraggingOver"
         :is-kept="isKept"
-        :is-by-day="isByDay"
-        :pause-days="settings.shortestPauseInDays"
         @file="loadFile"
-        @pause="setShortestPause"
         @show-campaigns="go(SECTION.TABLES)"
+      />
+
+      <SettingsPage
+        v-else-if="shownSection === SECTION.SETTINGS"
+        :report="report"
+        :is-kept="isKept"
+        :pause-days="settings.shortestPauseInDays"
+        @pause="setShortestPause"
+        @clear="startOver"
+        @download="downloadExcel"
       />
 
       <HelpPage v-else-if="shownSection === SECTION.HELP" :pause-days="settings.shortestPauseInDays" />

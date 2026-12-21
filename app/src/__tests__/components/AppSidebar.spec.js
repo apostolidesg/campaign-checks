@@ -13,7 +13,7 @@ describe('the sidebar', () => {
     const [work, utility] = [...page.matchAll(/<ul class="nav-list[^"]*"[^>]*>(.*?)<\/ul>/gs)].map((match) => match[1])
 
     expect(labelsIn(work)).toEqual(['Επισκόπηση', 'Πίνακες', 'Νέα όψη (δοκιμή)', 'Φόρτωση report'])
-    expect(labelsIn(utility)).toEqual(['Πώς δουλεύει'])
+    expect(labelsIn(utility)).toEqual(['Ρυθμίσεις', 'Πώς δουλεύει'])
   })
 
   it('marks only the open page as current', async () => {

@@ -6,6 +6,7 @@ import PageHeader from './PageHeader.vue'
 defineProps({
   report: { type: Object, default: null },
   sheetNames: { type: Array, default: () => [] },
+  wasCleared: { type: Boolean, default: false },
 })
 const emit = defineEmits(['go'])
 </script>
@@ -15,6 +16,9 @@ const emit = defineEmits(['go'])
     <PageHeader title="Επισκόπηση" description="Πού βρίσκονται οι καμπάνιες σήμερα, με μια ματιά." />
 
     <section v-if="report === null" class="card empty" aria-labelledby="empty-title">
+      <p v-if="wasCleared" class="cleared" role="status">
+        Σβήστηκαν το report και όσα είχες γράψει, από αυτόν τον browser.
+      </p>
       <h2 id="empty-title" class="empty-title">Δεν έχει φορτωθεί report ακόμα</h2>
       <p class="empty-text">Φόρτωσε το Campaign report του Google Ads για να δεις πού βρίσκεται κάθε καμπάνια.</p>
       <a :href="`#${SECTION.IMPORT}`" class="empty-action" @click.prevent="emit('go', SECTION.IMPORT)">
@@ -46,6 +50,16 @@ const emit = defineEmits(['go'])
   display: grid;
   justify-items: start;
   gap: 8px;
+}
+
+.cleared {
+  align-self: stretch;
+  margin-bottom: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 14px;
 }
 
 .empty-title {

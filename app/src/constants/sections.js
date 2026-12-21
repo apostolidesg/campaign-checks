@@ -3,6 +3,7 @@ export const SECTION = {
   TABLES: 'tables',
   TRIAL: 'trial',
   IMPORT: 'import',
+  SETTINGS: 'settings',
   HELP: 'help',
 }
 
@@ -16,6 +17,7 @@ export const NAV_ITEMS = [
   { key: SECTION.TABLES, label: 'Πίνακες', icon: 'table', group: NAV_GROUP.WORK },
   { key: SECTION.TRIAL, label: 'Νέα όψη (δοκιμή)', icon: 'bars', group: NAV_GROUP.WORK },
   { key: SECTION.IMPORT, label: 'Φόρτωση report', icon: 'upload', group: NAV_GROUP.WORK },
+  { key: SECTION.SETTINGS, label: 'Ρυθμίσεις', icon: 'settings', group: NAV_GROUP.UTILITY },
   { key: SECTION.HELP, label: 'Πώς δουλεύει', icon: 'help', group: NAV_GROUP.UTILITY },
 ]
 

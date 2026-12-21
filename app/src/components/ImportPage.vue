@@ -5,7 +5,6 @@ import { reportPreview } from '../model/reportPreview.js'
 import CurrentData from './CurrentData.vue'
 import FileButton from './FileButton.vue'
 import PageHeader from './PageHeader.vue'
-import PauseSetting from './PauseSetting.vue'
 
 const props = defineProps({
   report: { type: Object, default: null },
@@ -13,10 +12,8 @@ const props = defineProps({
   rejectedFileName: { type: String, default: '' },
   isDraggingOver: { type: Boolean, default: false },
   isKept: { type: Boolean, default: false },
-  isByDay: { type: Boolean, default: false },
-  pauseDays: { type: Number, required: true },
 })
-const emit = defineEmits(['file', 'pause', 'show-campaigns'])
+const emit = defineEmits(['file', 'show-campaigns'])
 
 const preview = computed(() => (props.report === null ? null : reportPreview(props.report.text, PREVIEW_ROW_COUNT)))
 </script>
@@ -70,11 +67,6 @@ const preview = computed(() => (props.report === null ? null : reportPreview(pro
             </tbody>
           </table>
         </div>
-      </section>
-
-      <section v-if="isByDay" class="card" aria-labelledby="settings-title">
-        <h2 id="settings-title" class="card-title">Ρυθμίσεις</h2>
-        <PauseSetting :days="pauseDays" @change="emit('pause', $event)" />
       </section>
 
       <section class="card" aria-labelledby="steps-title">
@@ -222,10 +214,6 @@ const preview = computed(() => (props.report === null ? null : reportPreview(pro
 
 .preview tr:last-child td {
   border-bottom: 0;
-}
-
-.page-main :deep(.pause-setting) {
-  margin-bottom: 0;
 }
 
 .steps {

@@ -2,13 +2,11 @@
 import { NAV_GROUPS, SECTION } from '../constants/sections.js'
 import { TOOL_NAME } from '../constants/sheet.js'
 import NavIcon from './NavIcon.vue'
-import StartOver from './StartOver.vue'
 
 defineProps({
   section: { type: String, required: true },
-  hasReport: { type: Boolean, default: false },
 })
-const emit = defineEmits(['go', 'clear'])
+const emit = defineEmits(['go'])
 </script>
 
 <template>
@@ -36,9 +34,6 @@ const emit = defineEmits(['go', 'clear'])
         </ul>
       </nav>
 
-      <div v-if="hasReport" class="sidebar-foot">
-        <StartOver @confirm="emit('clear')" />
-      </div>
     </div>
   </aside>
 </template>
@@ -129,10 +124,6 @@ const emit = defineEmits(['go', 'clear'])
   color: var(--accent);
 }
 
-.sidebar-foot {
-  padding-top: 16px;
-}
-
 @media (max-width: 900px) {
   .sidebar {
     border-right: 0;
@@ -171,10 +162,5 @@ const emit = defineEmits(['go', 'clear'])
     border: 0;
   }
 
-  .sidebar-foot {
-    margin: 0 0 0 auto;
-    padding: 0;
-    border: 0;
-  }
 }
 </style>

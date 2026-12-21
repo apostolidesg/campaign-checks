@@ -44,7 +44,7 @@ describe('the page', () => {
     expect(page).toMatch(/<h1 class="page-title"[^>]*>Πίνακες<\/h1>/)
     expect(page).toContain('περίοδος All time')
     expect(page).toContain('Κατέβασε το Excel')
-    expect(page).toMatch(/<aside[^>]*>.*>\s*Ξεκίνα από την αρχή\s*<\/button>.*<\/aside>/s)
+    expect(page).not.toMatch(/<aside[^>]*>.*Ξεκίνα από την αρχή.*<\/aside>/s)
     expect(page).toMatch(/aria-current="page"[^>]*>.*Πίνακες/s)
     expect(page).not.toContain('pacing-table')
     expect(page).not.toContain('Σύρε εδώ το αρχείο .csv')
@@ -106,6 +106,13 @@ describe('the page', () => {
     expect(page).toContain('Τρέχοντα δεδομένα')
     expect(page).toContain('5 Ιανουαρίου 2026')
     expect(page).not.toContain('Παύση είναι από')
+  })
+
+  it('lists settings with help, apart from the work pages', async () => {
+    const page = await pageWith(createMemoryStorage(), '#settings')
+
+    expect(page).toMatch(/<h1 class="page-title"[^>]*>Ρυθμίσεις<\/h1>/)
+    expect(page).toMatch(/nav-list--utility[^>]*>.*Ρυθμίσεις.*Πώς δουλεύει.*<\/ul>/s)
   })
 
   it('explains the rules on the help page', async () => {
@@ -179,7 +186,7 @@ describe('the page', () => {
       settings: { shortestPauseInDays: 10 },
     })
 
-    const page = await pageWith(storage, '#import')
+    const page = await pageWith(storage, '#settings')
 
     expect(page).toContain('Παύση είναι από')
     expect(page).toMatch(/<input class="number-input"[^>]*value="10"[^>]*aria-label="Από πόσες μέρες στη σειρά χωρίς κίνηση είναι παύση"/)
