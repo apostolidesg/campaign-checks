@@ -4,8 +4,8 @@ import ActionButton from './components/ActionButton.vue'
 import CampaignTable from './components/CampaignTable.vue'
 import FileButton from './components/FileButton.vue'
 import ReportPicker from './components/ReportPicker.vue'
-import SavedNote from './components/SavedNote.vue'
 import SheetTabs from './components/SheetTabs.vue'
+import StartOver from './components/StartOver.vue'
 import { useWorkspace } from './composables/useWorkspace.js'
 import { META_SEPARATOR, TOOL_NAME } from './constants/sheet.js'
 import { PANEL_ID } from './constants/tabs.js'
@@ -83,6 +83,7 @@ function downloadExcel() {
           <p class="report-meta">{{ reportMeta }}</p>
         </div>
         <div class="page-actions">
+          <StartOver @confirm="clear" />
           <FileButton label="Φόρτωσε άλλο report" @file="loadFile" />
           <ActionButton label="Κατέβασε το Excel" is-primary @click="downloadExcel" />
         </div>
@@ -119,7 +120,14 @@ function downloadExcel() {
           τελευταίου. Αν έτρεχε και τον τελευταίο μήνα του report, το τέλος είναι 31/12. Οι μήνες χωρίς κίνηση ανάμεσα δεν
           μετράνε στις μέρες.
         </li>
-        <SavedNote :is-kept="isKept" @clear="clear" />
+        <li v-if="isKept" class="note">
+          Το report και όσα γράφεις κρατιούνται σε αυτόν τον browser, οπότε μένουν και μετά από ανανέωση. Δεν φεύγουν από
+          αυτόν τον υπολογιστή. Για να τα σβήσεις όλα, πάτα «Ξεκίνα από την αρχή» πάνω δεξιά.
+        </li>
+        <li v-else class="note">
+          Αυτός ο browser δεν αφήνει τη σελίδα να κρατήσει τίποτα: αν την κλείσεις ή την ανανεώσεις, το report και όσα
+          έγραψες χάνονται.
+        </li>
         <li class="note">
           Το «Κατέβασε το Excel» βγάζει ένα αρχείο με ένα φύλλο για κάθε καρτέλα, με τις τιμές όπως είναι τώρα.
         </li>
@@ -146,6 +154,7 @@ function downloadExcel() {
 .page-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
 }
 

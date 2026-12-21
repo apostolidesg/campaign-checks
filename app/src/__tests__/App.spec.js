@@ -23,6 +23,7 @@ describe('the page', () => {
     expect(page).toContain('Campaign Checks')
     expect(page).toContain('Σύρε εδώ το αρχείο .csv')
     expect(page).not.toContain('Κατέβασε το Excel')
+    expect(page).not.toContain('Ξεκίνα από την αρχή')
   })
 
   it('shows the kept report straight away, with the day it was loaded', async () => {
@@ -41,7 +42,8 @@ describe('the page', () => {
     expect(page).toContain('report.csv · φορτώθηκε 5 Ιανουαρίου 2026 · περίοδος All time')
     expect(page).toContain('Κατέβασε το Excel')
     expect(page).toContain('κρατιούνται σε αυτόν τον browser')
-    expect(page).toContain('Καθάρισέ τα')
+    expect(page).toMatch(/<header[^>]*>.*>\s*Ξεκίνα από την αρχή\s*<\/button>.*<\/header>/s)
+    expect(page).not.toContain('Καθάρισέ τα')
     expect(page).not.toContain('Σύρε εδώ το αρχείο .csv')
   })
 
