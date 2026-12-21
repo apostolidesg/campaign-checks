@@ -6,7 +6,14 @@ defineProps({
 
 <template>
   <svg class="nav-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
-    <template v-if="name === 'table'">
+    <template v-if="name === 'home'">
+      <path d="M3.5 9L10 3.5 16.5 9" />
+      <path d="M5 8v8h10V8" />
+    </template>
+    <template v-else-if="name === 'bars'">
+      <path d="M4 6h12M4 10h8M4 14h10" />
+    </template>
+    <template v-else-if="name === 'table'">
       <rect x="3" y="4" width="14" height="12" rx="2" />
       <path d="M3 8h14M8 8v8" />
     </template>

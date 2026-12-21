@@ -17,7 +17,7 @@ afterEach(() => vi.unstubAllGlobals())
 describe('useSection', () => {
   it('opens the section named in the address', () => {
     vi.stubGlobal('window', fakeWindow('#help'))
-    expect(useSection(SECTION.CAMPAIGNS).section.value).toBe(SECTION.HELP)
+    expect(useSection(SECTION.OVERVIEW).section.value).toBe(SECTION.HELP)
   })
 
   it('opens the given section when the address names none or an unknown one', () => {
@@ -28,7 +28,7 @@ describe('useSection', () => {
   it('writes the section into the address and follows it back', () => {
     const page = fakeWindow('')
     vi.stubGlobal('window', page)
-    const { section, go } = useSection(SECTION.CAMPAIGNS)
+    const { section, go } = useSection(SECTION.OVERVIEW)
 
     go(SECTION.IMPORT)
     expect(page.location.hash).toBe('#import')
@@ -40,6 +40,6 @@ describe('useSection', () => {
 
   it('works where there is no address, as on the server', () => {
     vi.stubGlobal('window', {})
-    expect(useSection(SECTION.CAMPAIGNS).section.value).toBe(SECTION.CAMPAIGNS)
+    expect(useSection(SECTION.OVERVIEW).section.value).toBe(SECTION.OVERVIEW)
   })
 })

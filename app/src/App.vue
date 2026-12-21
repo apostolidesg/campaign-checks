@@ -6,15 +6,14 @@ import CampaignTable from './components/CampaignTable.vue'
 import FileButton from './components/FileButton.vue'
 import HelpPage from './components/HelpPage.vue'
 import ImportPage from './components/ImportPage.vue'
+import OverviewPage from './components/OverviewPage.vue'
 import PacingTable from './components/PacingTable.vue'
 import SheetTabs from './components/SheetTabs.vue'
-import ViewSwitch from './components/ViewSwitch.vue'
 import { useSection } from './composables/useSection.js'
 import { useWorkspace } from './composables/useWorkspace.js'
-import { SECTION } from './constants/sections.js'
+import { NAV_ITEMS, SECTION, SHEET_SECTIONS } from './constants/sections.js'
 import { META_SEPARATOR } from './constants/sheet.js'
 import { PANEL_ID } from './constants/tabs.js'
-import { VIEW } from './constants/views.js'
 import { XLSX_MIME_TYPE } from './constants/xlsx.js'
 import { buildWorkbook, exportFileName } from './model/workbook.js'
 import { browserStorage } from './util/browserStorage.js'
@@ -26,7 +25,6 @@ import { writeXlsx } from './util/xlsx.js'
 
 const today = todayAsDay()
 const isDraggingOver = ref(false)
-const activeView = ref(VIEW.TABLE)
 
 const {
   report,
@@ -46,10 +44,11 @@ const {
   clear,
 } = useWorkspace(browserStorage(), today)
 
-const { section, go } = useSection(report.value === null ? SECTION.IMPORT : SECTION.CAMPAIGNS)
+const { section, go } = useSection(SECTION.OVERVIEW)
 const shownSection = computed(() =>
-  section.value === SECTION.CAMPAIGNS && report.value === null ? SECTION.IMPORT : section.value,
+  SHEET_SECTIONS.includes(section.value) && report.value === null ? SECTION.OVERVIEW : section.value,
 )
+const sheetTitle = computed(() => NAV_ITEMS.find((item) => item.key === shownSection.value)?.label)
 
 const activeTabId = computed(() => sheetTabId(PANEL_ID, sheetNames.value.indexOf(activeSheetName.value)))
 
@@ -59,7 +58,7 @@ const reportMeta = computed(() =>
 
 async function loadFile(file) {
   loadReport(file.name, await file.text())
-  if (rejectedFileName.value === '') go(SECTION.CAMPAIGNS)
+  if (rejectedFileName.value === '') go(SECTION.TABLES)
 }
 
 function startOver() {
@@ -93,8 +92,15 @@ function downloadExcel() {
     <AppSidebar :section="shownSection" :has-report="report !== null" @go="go" @clear="startOver" />
 
     <main class="page">
+      <OverviewPage
+        v-if="shownSection === SECTION.OVERVIEW"
+        :report="report"
+        :sheet-names="sheetNames"
+        @go="go"
+      />
+
       <ImportPage
-        v-if="shownSection === SECTION.IMPORT"
+        v-else-if="shownSection === SECTION.IMPORT"
         :report="report"
         :sheet-names="sheetNames"
         :rejected-file-name="rejectedFileName"
@@ -104,7 +110,7 @@ function downloadExcel() {
         :pause-days="settings.shortestPauseInDays"
         @file="loadFile"
         @pause="setShortestPause"
-        @show-campaigns="go(SECTION.CAMPAIGNS)"
+        @show-campaigns="go(SECTION.TABLES)"
       />
 
       <HelpPage v-else-if="shownSection === SECTION.HELP" :pause-days="settings.shortestPauseInDays" />
@@ -112,7 +118,7 @@ function downloadExcel() {
       <template v-else>
         <header class="page-head">
           <div>
-            <h1 class="page-title">Καμπάνιες</h1>
+            <h1 class="page-title">{{ sheetTitle }}</h1>
             <p class="report-meta">{{ reportMeta }}</p>
           </div>
           <div class="page-actions">
@@ -126,14 +132,11 @@ function downloadExcel() {
           Campaigns σε .csv, με στήλες Campaign και Clicks.
         </p>
 
-        <div class="sheet-bar">
-          <SheetTabs v-model="activeSheetName" :names="sheetNames" :panel-id="PANEL_ID" />
-          <ViewSwitch v-model="activeView" />
-        </div>
+        <SheetTabs v-model="activeSheetName" :names="sheetNames" :panel-id="PANEL_ID" />
 
         <div class="sheet">
           <PacingTable
-            v-if="activeView === VIEW.PACING"
+            v-if="shownSection === SECTION.TRIAL"
             :key="`pacing-${activeSheetName}`"
             :rows="activeRows"
             :panel-id="PANEL_ID"
@@ -155,7 +158,7 @@ function downloadExcel() {
         </div>
 
         <p class="note">
-          <template v-if="activeView === VIEW.TABLE">
+          <template v-if="shownSection === SECTION.TABLES">
             <span class="note-swatch" aria-hidden="true"></span>
             Πορτοκαλί κελί: το ποσοστό είναι κάτω από το μισό ή πάνω από το διπλάσιο του Days %.
           </template>
@@ -204,14 +207,6 @@ function downloadExcel() {
   margin-bottom: 20px;
   color: var(--wrong);
   font-weight: 500;
-}
-
-.sheet-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
 }
 
 .sheet {

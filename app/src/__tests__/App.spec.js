@@ -18,7 +18,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('the page', () => {
   it('asks for a report when nothing was kept', async () => {
-    const page = await pageWith(createMemoryStorage())
+    const page = await pageWith(createMemoryStorage(), '#import')
 
     expect(page).toContain('Campaign Checks')
     expect(page).toContain('Σύρε εδώ το αρχείο .csv')
@@ -38,15 +38,47 @@ describe('the page', () => {
       activeSheetName: '2025',
     })
 
-    const page = await pageWith(storage)
+    const page = await pageWith(storage, '#tables')
 
     expect(page).toContain('Demo | Search | Brand')
-    expect(page).toMatch(/<h1 class="page-title"[^>]*>Καμπάνιες<\/h1>/)
+    expect(page).toMatch(/<h1 class="page-title"[^>]*>Πίνακες<\/h1>/)
     expect(page).toContain('περίοδος All time')
     expect(page).toContain('Κατέβασε το Excel')
     expect(page).toMatch(/<aside[^>]*>.*>\s*Ξεκίνα από την αρχή\s*<\/button>.*<\/aside>/s)
-    expect(page).toMatch(/aria-current="page"[^>]*>.*Καμπάνιες/s)
+    expect(page).toMatch(/aria-current="page"[^>]*>.*Πίνακες/s)
+    expect(page).not.toContain('pacing-table')
     expect(page).not.toContain('Σύρε εδώ το αρχείο .csv')
+  })
+
+  it('opens on the overview, with the report it holds', async () => {
+    const storage = createMemoryStorage()
+    saveSession(storage, { fileName: 'report.csv', text: csvText, loadedOn: dayOf(2026, 0, 5), typedBySheet: {}, activeSheetName: '2025' })
+
+    const page = await pageWith(storage)
+
+    expect(page).toMatch(/<h1 class="page-title"[^>]*>Επισκόπηση<\/h1>/)
+    expect(page).toMatch(/aria-current="page"[^>]*>.*Επισκόπηση/s)
+    expect(page).toContain('report.csv')
+    expect(page).not.toContain('Demo | Search | Brand')
+  })
+
+  it('sends to the import page from an empty overview', async () => {
+    const page = await pageWith(createMemoryStorage())
+
+    expect(page).toMatch(/<h1 class="page-title"[^>]*>Επισκόπηση<\/h1>/)
+    expect(page).toContain('Δεν έχει φορτωθεί report ακόμα')
+    expect(page).toMatch(/href="#import"[^>]*>\s*Φόρτωση report/)
+  })
+
+  it('shows the trial view on its own page', async () => {
+    const storage = createMemoryStorage()
+    saveSession(storage, { fileName: 'report.csv', text: csvText, loadedOn: dayOf(2026, 0, 5), typedBySheet: {}, activeSheetName: '2025' })
+
+    const page = await pageWith(storage, '#trial')
+
+    expect(page).toMatch(/<h1 class="page-title"[^>]*>Νέα όψη \(δοκιμή\)<\/h1>/)
+    expect(page).toContain('pacing-table')
+    expect(page).toContain('Demo | Search | Brand')
   })
 
   it('shows the file, what is kept and the current data on the import page', async () => {
@@ -86,7 +118,7 @@ describe('the page', () => {
       activeSheetName: '2025',
     })
 
-    const page = await pageWith(storage)
+    const page = await pageWith(storage, '#tables')
 
     for (const group of ['Καμπάνια', 'Χρόνος', 'Στόχος', 'Κόστος', 'Έλεγχοι']) {
       expect(page).toMatch(new RegExp(`<th[^>]*scope="colgroup"[^>]*>\\s*${group}\\s*</th>`))
@@ -106,7 +138,7 @@ describe('the page', () => {
       activeSheetName: '2025',
     })
 
-    const page = await pageWith(storage)
+    const page = await pageWith(storage, '#tables')
 
     expect(page).toMatch(/class="[^"]*cell--(passed|failed)[^"]*"[^>]*><span class="check"[^>]*><svg class="check-mark"[^>]*aria-hidden="true"/)
     expect(page).toMatch(/class="[^"]*cell--negative[^"]*"[^>]*><!--\[-->-[\d.]+,\d{2}\s€/)
@@ -122,7 +154,7 @@ describe('the page', () => {
       activeSheetName: '2025',
     })
 
-    const page = await pageWith(storage)
+    const page = await pageWith(storage, '#tables')
 
     expect(page).toContain('value="4.000,00\u00a0€"')
     expect(page).toMatch(/<span class="kpi-name"[^>]*>Impressions<\/span>/)
