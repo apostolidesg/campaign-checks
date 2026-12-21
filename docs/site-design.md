@@ -126,8 +126,7 @@ the hashes of the security policy inside the HTML (the policy becomes a header).
 
 One gain from the headers: the policy forbids the browser to send data anywhere from the site.
 Then "your file stays in your browser" is enforced by the browser itself. Proven in Chrome on 2026-12-21 with a local server
-that applies `_headers`: the tool works, and every attempt to send or load from outside is refused.
-The Excel download under the policy is the one thing not tried yet.
+that applies `_headers`: the tool works, the Excel downloads, and every attempt to send or load from outside is refused.
 
 ## Publishing
 
@@ -168,10 +167,11 @@ Later: the tool takes the new colours; ready HTML without JavaScript, if we want
 - To see on the first publish, because Netlify's docs do not say: that the `noindex` header reaches the tool's address when the app answers it; that the build is skipped on every branch but `production`; that Node 24 builds.
 - `index.html` still tells search engines to stay away from every page. That line comes off when each page sets its own head, before the first publish.
 - After a new publish, a page left open asks for files that no longer exist and its next link does nothing. The app should reload when that happens.
-- The branch `ui-ux-research` gives the tool a frame like an admin app: a sidebar and three sections (campaigns, load a report, how it works), kept after a `#` in the address. That lives well beside the router, and the sections can become addresses of their own later.
-  - Step 1 moves `App.vue`, and that branch rewrites it. If the branch is going into `main`, it goes in first and step 1 starts from there. Otherwise the two are joined by hand.
-  - That branch has its own teal for the tool (`#0f6b63`) and the tool's older grey and ink. The landing has the tokens above. Before the first publish one set is chosen for both. The landing's set keeps 7:1 for every text.
-  - The tool in English (step 8) covers the sidebar and the new sections too.
+- The tool's admin frame (sidebar, pages of its own after the `#` in the address) came in from the branch `ui-ux-research` on 2026-12-21. It is the page of `/campaign-checks/`. Its pages can become addresses of their own later.
+  - The tool has its own teal (`#0f6b63`), grey and ink. The landing has the tokens above. Before the first publish one set is chosen for both. The landing's set keeps 7:1 for every text.
+  - The tool sets the tab title and moves focus between its own pages. The site does neither yet between the landing, the tool and the details page: leaving the tool, the tab keeps the tool's title.
+  - The tool in English (step 8) covers the sidebar and all its pages.
+  - The landing's own pieces (name, language pills, footer, colours) are not in that branch. Step 2 is still to be built.
 
 ## Not part of this
 
