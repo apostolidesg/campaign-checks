@@ -220,7 +220,6 @@ const bodyRows = computed(() =>
   font-size: 13px;
   font-weight: 700;
   line-height: 16px;
-  text-align: left;
 }
 
 .head-cell {
@@ -268,7 +267,6 @@ const bodyRows = computed(() =>
   z-index: 1;
   border-right: 1px solid var(--line);
   font-weight: 600;
-  text-align: left;
 }
 
 .table-frame--scrolled .cell--plan,
