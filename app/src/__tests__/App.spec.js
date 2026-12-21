@@ -59,7 +59,8 @@ describe('the page', () => {
     expect(page).toMatch(/<h1 class="page-title"[^>]*>Επισκόπηση<\/h1>/)
     expect(page).toMatch(/aria-current="page"[^>]*>.*Επισκόπηση/s)
     expect(page).toContain('report.csv')
-    expect(page).not.toContain('Demo | Search | Brand')
+    expect(page).toContain('Θέλουν προσοχή στο')
+    expect(page).not.toContain('Total Target')
   })
 
   it('offers a way past the menu, straight to the page', async () => {

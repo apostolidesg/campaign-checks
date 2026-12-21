@@ -2,7 +2,7 @@ import { LOCALE } from '../constants/format.js'
 import { RANK, STOPPED_STATUSES } from '../constants/order.js'
 import { STATUS_PENDING } from '../constants/sheet.js'
 
-function rankOf(status) {
+export function rankOf(status) {
   if (STOPPED_STATUSES.includes(status)) return RANK.STOPPED
   if (status === STATUS_PENDING) return RANK.PENDING
   return RANK.RUNNING

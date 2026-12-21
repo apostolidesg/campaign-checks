@@ -14,6 +14,7 @@ import SheetTabs from './components/SheetTabs.vue'
 import { useDocumentTitle } from './composables/useDocumentTitle.js'
 import { useSection } from './composables/useSection.js'
 import { useWorkspace } from './composables/useWorkspace.js'
+import { attentionOf } from './model/attention.js'
 import { NAV_ITEMS, SECTION, SHEET_DESCRIPTIONS, SHEET_SECTIONS } from './constants/sections.js'
 import { META_SEPARATOR } from './constants/sheet.js'
 import { PANEL_ID } from './constants/tabs.js'
@@ -65,6 +66,15 @@ function skipToMain() {
   mainElement.value?.focus()
 }
 
+const overviewSheet = computed(() => computedSheets.value.at(-1) ?? null)
+const attention = computed(() => (overviewSheet.value === null ? null : attentionOf(overviewSheet.value.rows)))
+const overviewMeta = computed(() => (report.value === null ? '' : `σήμερα ${formatLongDate(today)}`))
+
+function openTables(sheetName) {
+  activeSheetName.value = sheetName
+  go(SECTION.TABLES)
+}
+
 const activeTabId = computed(() => sheetTabId(PANEL_ID, sheetNames.value.indexOf(activeSheetName.value)))
 
 const reportMeta = computed(() =>
@@ -74,7 +84,7 @@ const reportMeta = computed(() =>
 async function loadFile(file) {
   loadReport(file.name, await file.text())
   if (report.value !== null) wasCleared.value = false
-  if (rejectedFileName.value === '') go(SECTION.TABLES)
+  if (rejectedFileName.value === '') go(SECTION.OVERVIEW)
 }
 
 function startOver() {
@@ -116,7 +126,11 @@ function downloadExcel() {
         :report="report"
         :sheet-names="sheetNames"
         :was-cleared="wasCleared"
+        :attention="attention"
+        :year="overviewSheet?.name ?? ''"
+        :meta="overviewMeta"
         @go="go"
+        @open-tables="openTables"
       />
 
       <ImportPage

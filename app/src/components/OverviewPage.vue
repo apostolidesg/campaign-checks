@@ -1,5 +1,6 @@
 <script setup>
 import { SECTION } from '../constants/sections.js'
+import AttentionList from './AttentionList.vue'
 import CurrentData from './CurrentData.vue'
 import PageHeader from './PageHeader.vue'
 
@@ -7,13 +8,16 @@ defineProps({
   report: { type: Object, default: null },
   sheetNames: { type: Array, default: () => [] },
   wasCleared: { type: Boolean, default: false },
+  attention: { type: Object, default: null },
+  year: { type: String, default: '' },
+  meta: { type: String, default: '' },
 })
-const emit = defineEmits(['go'])
+const emit = defineEmits(['go', 'open-tables'])
 </script>
 
 <template>
   <div class="overview">
-    <PageHeader title="Επισκόπηση" description="Πού βρίσκονται οι καμπάνιες σήμερα, με μια ματιά." />
+    <PageHeader title="Επισκόπηση" description="Πού βρίσκονται οι καμπάνιες σήμερα, με μια ματιά." :meta="meta" />
 
     <div class="overview-grid">
       <div class="overview-main">
@@ -27,7 +31,7 @@ const emit = defineEmits(['go'])
             Φόρτωση report
           </a>
         </section>
-        <slot v-else />
+        <AttentionList v-else-if="attention" :attention="attention" :year="year" @open-tables="emit('open-tables', year)" />
       </div>
       <aside v-if="report" class="overview-aside" aria-labelledby="current-data-title">
         <CurrentData :report="report" :sheet-names="sheetNames" />
@@ -63,7 +67,6 @@ const emit = defineEmits(['go'])
 
   .overview-aside {
     position: static;
-    order: -1;
   }
 }
 
