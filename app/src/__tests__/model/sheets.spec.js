@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { computeRow } from '../../model/campaignRow.js'
 import { readCampaigns } from '../../model/campaigns.js'
 import { readReport } from '../../model/readReport.js'
 import { buildSheets } from '../../model/sheets.js'
@@ -21,6 +22,29 @@ const byMonth = [
   ...monthRows('Demo always on', 'Search', [0, 1, 2, 3, 4, 5, 8, 9, 10, 11]),
   ...monthRows('Demo flight', 'Display', [1, 3]),
   ...monthRows('Demo never ran', 'Search', []),
+].join('\n')
+
+const DAYS_IN_REPORT = 354
+const isSummer = (monthIndex) => monthIndex === 6 || monthIndex === 7
+const isQuietFebruaryWeekend = (monthIndex, dayOfMonth) => monthIndex === 1 && dayOfMonth >= 23 && dayOfMonth <= 26
+const isJuneFlight = (monthIndex, dayOfMonth) => monthIndex === 5 && dayOfMonth >= 18
+const isSeptemberFlight = (monthIndex, dayOfMonth) => monthIndex === 8 && dayOfMonth >= 9
+
+function dayRows(campaign, type, isActiveOn) {
+  return Array.from({ length: DAYS_IN_REPORT }, (_, offset) => {
+    const date = new Date(dayOf(2026, 0, 1 + offset))
+    const numbers = isActiveOn(date.getUTCMonth(), date.getUTCDate()) ? '0,"1,000",100,10.00' : '0,0,0,0.00'
+    return `${date.toISOString().slice(0, 10)},${campaign},Eligible,${type},${numbers}`
+  })
+}
+
+const byDay = [
+  'Campaign report',
+  '"January 1, 2026 - December 20, 2026"',
+  `Day,${COLUMNS}`,
+  ...dayRows('Demo always on', 'Search', (monthIndex, dayOfMonth) => !isSummer(monthIndex) && !isQuietFebruaryWeekend(monthIndex, dayOfMonth)),
+  ...dayRows('Demo flight', 'Display', (monthIndex, dayOfMonth) => isJuneFlight(monthIndex, dayOfMonth) || isSeptemberFlight(monthIndex, dayOfMonth)),
+  ...dayRows('Demo never ran', 'Search', () => false),
 ].join('\n')
 
 const byYear = ['Campaign report', 'All time', `Year,${COLUMNS}`, '2026,Demo always on,Eligible,Search,0,"10,000","1,000",100.00'].join('\n')
@@ -61,6 +85,49 @@ describe('the tabs of a report by month', () => {
   it('leaves the All years tab without dates', () => {
     expect(rowOf(allYears, 'Demo always on').start).toBeNull()
     expect(rowOf(allYears, 'Demo always on').pauses).toEqual([])
+    expect(allYears.rows).toHaveLength(3)
+  })
+})
+
+describe('the tabs of a report by day', () => {
+  const [allYears, year2026] = sheetsOf(byDay)
+  const alwaysOn = rowOf(year2026, 'Demo always on')
+  const flight = rowOf(year2026, 'Demo flight')
+
+  it('has a tab for the year of the days, with the campaigns that ran', () => {
+    expect(sheetsOf(byDay).map((sheet) => sheet.name)).toEqual(['All years', '2026'])
+    expect(year2026.rows.map((row) => row.campaign)).toEqual(['Demo always on', 'Demo flight'])
+  })
+
+  it('gives a campaign that stopped its first and its last active day', () => {
+    expect(flight.start).toBe(dayOf(2026, 5, 18))
+    expect(flight.end).toBe(dayOf(2026, 8, 30))
+    expect(flight.pauses).toEqual([{ start: dayOf(2026, 6, 1), end: dayOf(2026, 8, 8) }])
+  })
+
+  it('lets a campaign that runs on the last day of the report run to the end of the year', () => {
+    expect(alwaysOn.start).toBe(dayOf(2026, 0, 1))
+    expect(alwaysOn.end).toBe(dayOf(2026, 11, 31))
+  })
+
+  it('takes the long pause out of the days and leaves the few quiet days in', () => {
+    expect(alwaysOn.pauses).toEqual([{ start: dayOf(2026, 6, 1), end: dayOf(2026, 7, 31) }])
+
+    const { totalDays, daysUtd } = computeRow(alwaysOn, undefined, dayOf(2026, 11, 21))
+    expect(totalDays).toBe(303)
+    expect(daysUtd).toBe(292)
+    expect(computeRow(flight, undefined, dayOf(2026, 11, 21)).totalDays).toBe(35)
+  })
+
+  it('adds up the days of the year', () => {
+    expect(alwaysOn.costUtd).toBe(2880)
+    expect(alwaysOn.reachedByKpi.Clicks).toBe(28800)
+    expect(flight.reachedByKpi.Impressions).toBe(35000)
+    expect(flight).not.toHaveProperty('activeDays')
+  })
+
+  it('leaves the All years tab without dates', () => {
+    expect(rowOf(allYears, 'Demo flight').start).toBeNull()
     expect(allYears.rows).toHaveLength(3)
   })
 })

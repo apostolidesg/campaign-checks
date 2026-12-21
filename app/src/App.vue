@@ -7,6 +7,7 @@ import ReportPicker from './components/ReportPicker.vue'
 import SheetTabs from './components/SheetTabs.vue'
 import StartOver from './components/StartOver.vue'
 import { useWorkspace } from './composables/useWorkspace.js'
+import { SHORTEST_PAUSE_IN_DAYS } from './constants/rules.js'
 import { META_SEPARATOR, TOOL_NAME } from './constants/sheet.js'
 import { PANEL_ID } from './constants/tabs.js'
 import { XLSX_MIME_TYPE } from './constants/xlsx.js'
@@ -116,9 +117,10 @@ function downloadExcel() {
           αλλάζεις από τη λίστα, και το Target UTD ακολουθεί.
         </li>
         <li class="note">
-          Με report ανά μήνα, η αρχή είναι η 1η του πρώτου μήνα που έτρεξε η καμπάνια και το τέλος η τελευταία μέρα του
-          τελευταίου. Αν έτρεχε και τον τελευταίο μήνα του report, το τέλος είναι 31/12. Οι μήνες χωρίς κίνηση ανάμεσα δεν
-          μετράνε στις μέρες.
+          Με report ανά μέρα, η αρχή είναι η πρώτη μέρα με κίνηση και το τέλος η τελευταία. Αν η καμπάνια τρέχει ακόμα
+          στο τέλος του report, το τέλος είναι 31/12. Από {{ SHORTEST_PAUSE_IN_DAYS }} μέρες στη σειρά χωρίς κίνηση και
+          πάνω είναι παύση και δεν μετράνε στις μέρες. Λιγότερες μετράνε κανονικά. Με report ανά μήνα ισχύουν τα ίδια, με
+          ολόκληρους μήνες.
         </li>
         <li v-if="isKept" class="note">
           Το report και όσα γράφεις κρατιούνται σε αυτόν τον browser, οπότε μένουν και μετά από ανανέωση. Δεν φεύγουν από

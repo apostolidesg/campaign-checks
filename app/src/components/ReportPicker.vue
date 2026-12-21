@@ -29,13 +29,14 @@ const emit = defineEmits(['file'])
     <h2 class="steps-title">Πώς κατεβάζεις το report</h2>
     <ol class="steps">
       <li>Στο Google Ads άνοιξε τα Campaigns.</li>
-      <li>Διάλεξε για περίοδο τη χρονιά που θέλεις, όχι πάνω από έναν χρόνο.</li>
-      <li>Πάτα Segment, μετά Time, μετά Month.</li>
-      <li>Πάτα το Download του πίνακα και διάλεξε .csv.</li>
+      <li>Διάλεξε για περίοδο τη χρονιά που θέλεις, για παράδειγμα από 1 Ιανουαρίου ως σήμερα.</li>
+      <li>Πάτα το Download του πίνακα και μετά More options.</li>
+      <li>Στα Segments βάλε το Day.</li>
+      <li>Διάλεξε .csv και πάτα Download.</li>
     </ol>
     <p class="steps-note">
-      Έτσι η σελίδα βρίσκει μόνη της πότε ξεκίνησε και πότε σταμάτησε κάθε καμπάνια. Το report με All time και Segment
-      Year δουλεύει ακόμα, αλλά βάζει κάθε καμπάνια από 1/1 ως 31/12.
+      Έτσι η σελίδα βρίσκει μόνη της ποια μέρα ξεκίνησε και ποια σταμάτησε κάθε καμπάνια. Δουλεύουν ακόμα το report με
+      Segment Month, με ακρίβεια μήνα, και το All time με Segment Year, που βάζει κάθε καμπάνια από 1/1 ως 31/12.
     </p>
   </section>
 </template>

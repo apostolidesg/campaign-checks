@@ -4,11 +4,13 @@ import {
   CAMPAIGN_TYPE_COLUMN,
   COLUMN_BY_KPI,
   COST_COLUMN,
+  DAY_COLUMN,
   MONTH_COLUMN,
   STATUS_COLUMN,
   YEAR_COLUMN,
 } from '../constants/googleAds.js'
 import { DEFAULT_KPI, KPI_BY_CAMPAIGN_TYPE, KPI_NAMES } from '../constants/kpis.js'
+import { dayFromText } from '../util/days.js'
 import { monthOf, yearOf } from '../util/months.js'
 import { roundToCents, toNumber } from '../util/numbers.js'
 
@@ -39,8 +41,16 @@ function wasActive(row) {
 }
 
 function yearValuesOf(campaign, year) {
-  if (!campaign.byYear.has(year)) campaign.byYear.set(year, { ...nothingYet(), activeMonths: [] })
+  if (!campaign.byYear.has(year)) campaign.byYear.set(year, { ...nothingYet(), activeMonths: [], activeDays: [] })
   return campaign.byYear.get(year)
+}
+
+function timeOf(row) {
+  const day = dayFromText(row[DAY_COLUMN])
+  if (day !== null) return { day, month: null, year: yearOf(day) }
+
+  const month = monthOf(row[MONTH_COLUMN])
+  return { day, month, year: month === null ? toNumber(row[YEAR_COLUMN]) : yearOf(month) }
 }
 
 export function readCampaigns(reportRows) {
@@ -56,6 +66,7 @@ export function readCampaigns(reportRows) {
         start: null,
         end: null,
         pauses: [],
+        lastDayInReport: null,
         ...nothingYet(),
         byYear: new Map(),
       })
@@ -64,12 +75,13 @@ export function readCampaigns(reportRows) {
     const values = valuesFromReport(row)
     addValues(campaign, values)
 
-    const month = monthOf(row[MONTH_COLUMN])
-    const year = month === null ? toNumber(row[YEAR_COLUMN]) : yearOf(month)
+    const { day, month, year } = timeOf(row)
+    if (day !== null) campaign.lastDayInReport = Math.max(campaign.lastDayInReport ?? day, day)
     if (year === null || !wasActive(row)) continue
 
     const yearValues = yearValuesOf(campaign, year)
     addValues(yearValues, values)
+    if (day !== null) yearValues.activeDays.push(day)
     if (month !== null) yearValues.activeMonths.push(month)
   }
   return [...campaigns.values()]

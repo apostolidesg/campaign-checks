@@ -11,10 +11,12 @@ The result can be downloaded as Excel, so the team keeps working the way it does
 
 ## What it does
 
-- Load the Google Ads CSV (campaigns, by year or by month). Nothing is sent anywhere.
+- Load the Google Ads CSV (campaigns, by day, by month or by year). Nothing is sent anywhere.
 - One tab per year, plus "All years". The same columns, in the same order, as the workbook.
-- With a report by month, each campaign gets its dates from the months it ran.
-  Months with no activity in between do not count as days.
+- With a report by day, each campaign starts on its first day with activity and ends on its last.
+  A campaign still running at the end of the report runs to 31/12.
+  Seven or more days in a row with no activity are a pause and do not count as days; fewer do count.
+- A report by month gives the same with whole months.
 - Type the total target and total cost; pick the KPI per campaign (clicks, impressions, views).
 - Days, percentages, budget left and the two checks are worked out by the page.
 - The report and what you typed stay in the browser after a refresh. "Ξεκίνα από την αρχή" clears them.
@@ -22,9 +24,12 @@ The result can be downloaded as Excel, so the team keeps working the way it does
 
 ## The report to download
 
-One file per year is enough: Google Ads → Campaigns → a date range of one year at most →
-Segment → Time → Month → the table's Download as `.csv`, with paused and removed campaigns included.
-A report by year (All time → Segment → Time → Year) also loads; it shows every year from 1/1 to 31/12.
+One file per year is enough: Google Ads → Campaigns → the year as the date range →
+the table's Download → More options → add the segment Day → `.csv`, with paused and removed campaigns included.
+The table itself does not show the Day segment for a whole year; the download does.
+
+A report by month (Segment → Time → Month, then Download as `.csv`) also loads, with dates by whole months.
+So does a report by year (All time → Segment → Time → Year); it shows every year from 1/1 to 31/12.
 
 ## Run it
 

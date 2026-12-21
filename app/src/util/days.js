@@ -1,7 +1,17 @@
 import { MILLISECONDS_IN_DAY } from '../constants/dates.js'
+import { DAY_AS_YEAR_MONTH_DAY } from '../constants/googleAds.js'
 
 export function dayOf(year, monthIndex, dayOfMonth) {
   return Date.UTC(year, monthIndex, dayOfMonth)
+}
+
+export function dayFromText(text) {
+  const written = (text ?? '').trim()
+  if (!DAY_AS_YEAR_MONTH_DAY.test(written)) return null
+
+  const day = Date.parse(written)
+  const isRealDay = !Number.isNaN(day) && new Date(day).toISOString().startsWith(written)
+  return isRealDay ? day : null
 }
 
 export function todayAsDay(now = new Date()) {
@@ -14,6 +24,10 @@ export function daysBetween(fromDay, toDay) {
 
 export function dayAfter(day) {
   return day + MILLISECONDS_IN_DAY
+}
+
+export function dayBefore(day) {
+  return day - MILLISECONDS_IN_DAY
 }
 
 export function pausedDaysBefore(pauses, day) {
