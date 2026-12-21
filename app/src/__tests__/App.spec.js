@@ -47,6 +47,26 @@ describe('the page', () => {
     expect(page).not.toContain('Σύρε εδώ το αρχείο .csv')
   })
 
+  it('groups the columns and names once what is the same on every row', async () => {
+    const storage = createMemoryStorage()
+    saveSession(storage, {
+      fileName: 'report.csv',
+      text: csvText,
+      loadedOn: dayOf(2026, 0, 5),
+      typedBySheet: {},
+      activeSheetName: '2025',
+    })
+
+    const page = await pageWith(storage)
+
+    for (const group of ['Καμπάνια', 'Χρόνος', 'Στόχος', 'Κόστος', 'Έλεγχοι']) {
+      expect(page).toMatch(new RegExp(`<th[^>]*scope="colgroup"[^>]*>\\s*${group}\\s*</th>`))
+    }
+    expect(page).toMatch(/<dt class="shared-fact-name"[^>]*>Platform<\/dt><dd class="shared-fact-value"[^>]*>Google<\/dd>/)
+    expect(page).not.toMatch(/scope="col"[^>]*>\s*Platform\s*</)
+    expect(page).toMatch(/scope="col"[^>]*>\s*Plan\s*</)
+  })
+
   it('shows what was typed before the refresh, in the tab it was typed in', async () => {
     const storage = createMemoryStorage()
     saveSession(storage, {

@@ -14,6 +14,8 @@
   --mark-edge: #d98a58;
   --wrong: #a3262d;
   --highlight: #cfd8ea;
+  --shade: rgb(19 25 38 / 22%);
+  --shade-soft: rgb(19 25 38 / 10%);
 
   --radius-control: 8px;
   --radius-panel: 14px;
