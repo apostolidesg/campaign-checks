@@ -100,7 +100,7 @@ describe('the page', () => {
     const page = await pageWith(storage)
 
     expect(page).toContain('value="4.000,00\u00a0€"')
-    expect(page).toContain('<select class="kpi-select" value="Impressions" aria-label="KPI, Demo | Search | Brand"')
+    expect(page).toMatch(/<span class="kpi-name"[^>]*>Impressions<\/span>/)
     expect(page).toContain('61.000')
   })
 

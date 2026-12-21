@@ -1,6 +1,5 @@
-import { KPI_NAMES } from './kpis.js'
-
 export const PLAN_KEY = 'plan'
+export const KPI_KEY = 'kpi'
 
 export const COLUMN_GROUPS = [
   { key: 'campaign', label: 'Καμπάνια' },
@@ -17,7 +16,7 @@ export const COLUMNS = [
   { key: 'type', header: 'Type', kind: 'text', group: 'campaign' },
   { key: 'country', header: 'Country', kind: 'text', group: 'campaign' },
   { key: PLAN_KEY, header: 'Plan', kind: 'text', group: 'campaign' },
-  { key: 'kpi', header: 'KPI', kind: 'text', choices: KPI_NAMES, group: 'campaign' },
+  { key: KPI_KEY, header: 'KPI', kind: 'text', group: 'campaign' },
   { key: 'start', header: 'Start date', kind: 'date', group: 'time' },
   { key: 'end', header: 'End date', kind: 'date', group: 'time' },
   { key: 'totalDays', header: 'Total days', kind: 'whole', group: 'time' },

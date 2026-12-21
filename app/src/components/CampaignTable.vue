@@ -1,13 +1,13 @@
 <script setup>
 import { computed, ref, useTemplateRef } from 'vue'
 import { useScrollEdges } from '../composables/useScrollEdges.js'
-import { COLUMN_GROUPS, COLUMNS, PLAN_KEY, SHARED_WHEN_SAME_KEYS } from '../constants/columns.js'
+import { COLUMN_GROUPS, COLUMNS, KPI_KEY, PLAN_KEY, SHARED_WHEN_SAME_KEYS } from '../constants/columns.js'
 import { TONE } from '../constants/tones.js'
 import { cellTone } from '../model/cellTone.js'
 import { tableLayout } from '../model/tableLayout.js'
 import { formatCell } from '../util/format.js'
 import CheckMark from './CheckMark.vue'
-import KpiSelect from './KpiSelect.vue'
+import KpiCell from './KpiCell.vue'
 import NumberInput from './NumberInput.vue'
 
 const props = defineProps({
@@ -15,7 +15,7 @@ const props = defineProps({
   panelId: { type: String, required: true },
   labelledBy: { type: String, required: true },
 })
-const emit = defineEmits(['typed'])
+const emit = defineEmits(['typed', 'add-kpi', 'hide-kpi'])
 
 const wrongText = ref('')
 const frame = useTemplateRef('frame')
@@ -51,6 +51,12 @@ const headCells = computed(() =>
 
 const bodyRows = computed(() =>
   props.rows.map((row) => ({
+    rowKey: row.rowKey,
+    campaign: row.campaign,
+    kpi: row.kpi,
+    canHide: row.canHide,
+    kpisToAdd: row.kpisToAdd,
+    classes: { 'campaign-row--continues': row.continuesBelow },
     plan: row.plan,
     cells: layout.value.columns.map((column) => {
       const isWarning = row.warnings.includes(column.key)
@@ -60,10 +66,10 @@ const bodyRows = computed(() =>
         kind: column.kind,
         value: row[column.key],
         text: formatCell(row[column.key], column.kind),
-        inputLabel: `${column.header}, ${row.plan}`,
+        inputLabel: `${column.header}, ${row.plan}, ${row.kpi}`,
         isPlan: column.key === PLAN_KEY,
         isTyped: Boolean(column.typed),
-        choices: column.choices ?? null,
+        isKpi: column.key === KPI_KEY,
         isWarning,
         isCheck: tone === TONE.PASSED || tone === TONE.FAILED,
         isPassed: tone === TONE.PASSED,
@@ -114,7 +120,7 @@ const bodyRows = computed(() =>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="row in bodyRows" :key="row.plan" class="campaign-row">
+            <tr v-for="row in bodyRows" :key="row.rowKey" class="campaign-row" :class="row.classes">
               <template v-for="cell in row.cells" :key="cell.key">
                 <th v-if="cell.isPlan" scope="row" class="cell cell--plan">{{ cell.text }}</th>
                 <td v-else class="cell" :class="cell.classes">
@@ -123,15 +129,17 @@ const bodyRows = computed(() =>
                     :value="cell.value"
                     :kind="cell.kind"
                     :label="cell.inputLabel"
-                    @change="emit('typed', { campaign: row.plan, key: cell.key, value: $event })"
+                    @change="emit('typed', { campaign: row.campaign, kpi: row.kpi, key: cell.key, value: $event })"
                     @wrong="wrongText = $event"
                   />
-                  <KpiSelect
-                    v-else-if="cell.choices"
-                    :value="cell.value"
-                    :choices="cell.choices"
-                    :label="cell.inputLabel"
-                    @change="emit('typed', { campaign: row.plan, key: cell.key, value: $event })"
+                  <KpiCell
+                    v-else-if="cell.isKpi"
+                    :kpi="cell.text"
+                    :plan="row.plan"
+                    :can-hide="row.canHide"
+                    :kpis-to-add="row.kpisToAdd"
+                    @hide="emit('hide-kpi', { campaign: row.campaign, kpi: row.kpi })"
+                    @add="emit('add-kpi', { campaign: row.campaign, kpi: $event })"
                   />
                   <span v-else-if="cell.isCheck" class="check">
                     <CheckMark :is-passed="cell.isPassed" />
@@ -246,6 +254,10 @@ const bodyRows = computed(() =>
   background: var(--surface);
   font-weight: 400;
   transition: background-color 140ms var(--ease-out);
+}
+
+.campaign-row--continues .cell {
+  border-bottom-style: dashed;
 }
 
 .campaign-row:last-child .cell {

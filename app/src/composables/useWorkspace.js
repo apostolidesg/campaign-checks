@@ -1,7 +1,8 @@
 import { computed, reactive, ref, shallowRef, watchEffect } from 'vue'
+import { DEFAULT_KPI } from '../constants/kpis.js'
 import { DEFAULT_SETTINGS } from '../constants/settings.js'
-import { computeRow } from '../model/campaignRow.js'
 import { isByDay as isReportByDay, readCampaigns } from '../model/campaigns.js'
+import { kpiRowsOf, withKpiAdded, withKpiHidden, withTyped } from '../model/kpiRows.js'
 import { readReport } from '../model/readReport.js'
 import { orderRows } from '../model/rowOrder.js'
 import { clearSession, loadSession, saveSession } from '../model/session.js'
@@ -23,7 +24,8 @@ export function useWorkspace(storage, today) {
   const computedSheets = computed(() =>
     sheets.value.map((sheet) => {
       const typedInSheet = typedBySheet[sheet.name] ?? {}
-      return { name: sheet.name, rows: orderRows(sheet.rows.map((row) => computeRow(row, typedInSheet[row.campaign], today))) }
+      const rows = sheet.rows.flatMap((row) => kpiRowsOf(row, typedInSheet[row.campaign], today))
+      return { name: sheet.name, rows: orderRows(rows) }
     }),
   )
 
@@ -43,10 +45,22 @@ export function useWorkspace(storage, today) {
     rejectedFileName.value = isReport ? '' : fileName
   }
 
-  function setTyped({ campaign, key, value }) {
+  function changePlan(campaign, change) {
     const typedInSheet = (typedBySheet[activeSheetName.value] ??= {})
-    const typedForCampaign = (typedInSheet[campaign] ??= {})
-    typedForCampaign[key] = value
+    const defaultKpi = report.value.campaigns.find((each) => each.campaign === campaign)?.defaultKpi ?? DEFAULT_KPI
+    typedInSheet[campaign] = change(typedInSheet[campaign], defaultKpi)
+  }
+
+  function setTyped({ campaign, kpi, key, value }) {
+    changePlan(campaign, (typed, defaultKpi) => withTyped(typed, defaultKpi, { kpi, key, value }))
+  }
+
+  function addKpi({ campaign, kpi }) {
+    changePlan(campaign, (typed, defaultKpi) => withKpiAdded(typed, defaultKpi, kpi))
+  }
+
+  function hideKpi({ campaign, kpi }) {
+    changePlan(campaign, (typed, defaultKpi) => withKpiHidden(typed, defaultKpi, kpi))
   }
 
   function setShortestPause(days) {
@@ -91,6 +105,8 @@ export function useWorkspace(storage, today) {
     activeRows,
     loadReport,
     setTyped,
+    addKpi,
+    hideKpi,
     setShortestPause,
     clear,
   }

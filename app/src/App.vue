@@ -34,6 +34,8 @@ const {
   activeRows,
   loadReport,
   setTyped,
+  addKpi,
+  hideKpi,
   setShortestPause,
   clear,
 } = useWorkspace(browserStorage(), today)
@@ -109,6 +111,8 @@ function downloadExcel() {
           :panel-id="PANEL_ID"
           :labelled-by="activeTabId"
           @typed="setTyped"
+          @add-kpi="addKpi"
+          @hide-kpi="hideKpi"
         />
       </div>
 
@@ -118,8 +122,9 @@ function downloadExcel() {
           Πορτοκαλί κελί: το ποσοστό είναι κάτω από το μισό ή πάνω από το διπλάσιο του Days %. Έλεγξε το σύνολο δίπλα του.
         </li>
         <li class="note">
-          Το KPI μπαίνει από τον τύπο της καμπάνιας: Views στα Video, Impressions στα Display, Clicks στα υπόλοιπα. Το
-          αλλάζεις από τη λίστα, και το Target UTD ακολουθεί.
+          Κάθε KPI έχει δική του γραμμή, με δικό του Total Target. Η πρώτη μπαίνει από τον τύπο της καμπάνιας: Views
+          στα Video, Impressions στα Display, Clicks στα υπόλοιπα. Με «+ KPI» προσθέτεις γραμμή και με × την κρύβεις·
+          οι κρυμμένες δεν βγαίνουν στο Excel. Το Total Cost είναι ένα για όλη την καμπάνια.
         </li>
         <li class="note">
           Με report ανά μέρα, η αρχή είναι η πρώτη μέρα με κίνηση και το τέλος η τελευταία. Αν η καμπάνια τρέχει ακόμα
