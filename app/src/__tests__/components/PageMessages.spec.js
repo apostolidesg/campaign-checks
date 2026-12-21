@@ -20,6 +20,13 @@ describe('the page messages', () => {
     expect(page).toMatch(/<button[^>]*aria-label="Κλείσε το μήνυμα"/)
   })
 
+  it('warns on every page while the storage is full, above other messages', async () => {
+    const page = await render({ isStorageFull: true, loaded: 'Φορτώθηκε το «a.csv».' })
+
+    expect(page).toMatch(/role="alert"[^>]*>.*Η μνήμη του browser γέμισε.*Κατέβασε το Excel/s)
+    expect(page).toContain('Φορτώθηκε το «a.csv».')
+  })
+
   it('shows nothing when there is nothing to say', async () => {
     expect(await render({})).toBe('<!---->')
   })

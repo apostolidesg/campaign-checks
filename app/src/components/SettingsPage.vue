@@ -6,6 +6,7 @@ import StartOver from './StartOver.vue'
 defineProps({
   report: { type: Object, default: null },
   isKept: { type: Boolean, default: false },
+  isStorageFull: { type: Boolean, default: false },
   pauseDays: { type: Number, required: true },
 })
 const emit = defineEmits(['pause', 'clear', 'download'])
@@ -26,6 +27,9 @@ const emit = defineEmits(['pause', 'clear', 'download'])
       <p v-if="isKept || report === null" class="card-text">
         Το report και όσα γράφεις μένουν μόνο σε αυτόν τον browser, σε αυτόν τον υπολογιστή. Δεν πάνε σε κανέναν server
         και δεν τα βλέπει άλλος. Αν καθαρίσεις τα δεδομένα του browser, χάνονται· το Excel είναι το αντίγραφό σου.
+      </p>
+      <p v-else-if="isStorageFull" class="card-text card-text--wrong">
+        Η μνήμη του browser γέμισε, οπότε οι τελευταίες αλλαγές δεν κρατήθηκαν. Κατέβασε το Excel πριν κλείσεις τη σελίδα.
       </p>
       <p v-else class="card-text card-text--wrong">
         Αυτός ο browser δεν αφήνει τη σελίδα να κρατήσει τίποτα: αν την κλείσεις ή την ανανεώσεις, το report και όσα

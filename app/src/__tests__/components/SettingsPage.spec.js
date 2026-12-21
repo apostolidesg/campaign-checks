@@ -41,6 +41,13 @@ describe('the settings page', () => {
     expect(page).not.toContain('<dialog')
   })
 
+  it('says the storage is full rather than refused', async () => {
+    const page = await render({ report, isKept: false, isStorageFull: true })
+
+    expect(page).toContain('Η μνήμη του browser γέμισε')
+    expect(page).not.toContain('δεν αφήνει')
+  })
+
   it('warns when this browser keeps nothing', async () => {
     const page = await render({ report, isKept: false })
 

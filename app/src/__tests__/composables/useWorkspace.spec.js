@@ -254,5 +254,25 @@ describe('a browser that keeps nothing', () => {
 
     expect(workspace.sheetNames.value).toEqual(TABS)
     expect(workspace.isKept.value).toBe(false)
+    expect(workspace.isStorageFull.value).toBe(false)
+  })
+})
+
+describe('a browser whose storage is full', () => {
+  it('still shows the report, says it is full, and forgets that on erase', async () => {
+    const fullStorage = {
+      ...createMemoryStorage(),
+      setItem() {
+        throw new DOMException('full', 'QuotaExceededError')
+      },
+    }
+    const workspace = await workspaceWithReport(fullStorage)
+
+    expect(workspace.sheetNames.value).toEqual(TABS)
+    expect(workspace.isKept.value).toBe(false)
+    expect(workspace.isStorageFull.value).toBe(true)
+
+    workspace.clear()
+    expect(workspace.isStorageFull.value).toBe(false)
   })
 })

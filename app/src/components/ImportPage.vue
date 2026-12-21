@@ -12,6 +12,7 @@ const props = defineProps({
   sheetNames: { type: Array, default: () => [] },
   isDraggingOver: { type: Boolean, default: false },
   isKept: { type: Boolean, default: false },
+  isStorageFull: { type: Boolean, default: false },
 })
 const emit = defineEmits(['file', 'show-campaigns'])
 
@@ -37,6 +38,9 @@ const preview = computed(() => (props.report === null ? null : reportPreview(pro
         <p v-if="report && isKept" class="notice notice--kept">
           Το report και όσα γράφεις κρατιούνται σε αυτόν τον browser, και μένουν μετά από ανανέωση. Αν φορτώσεις νεότερο
           report, τα σύνολα που έγραψες μένουν.
+        </p>
+        <p v-else-if="report && isStorageFull" class="notice notice--wrong">
+          Η μνήμη του browser γέμισε, οπότε οι τελευταίες αλλαγές δεν κρατήθηκαν. Κατέβασε το Excel πριν κλείσεις τη σελίδα.
         </p>
         <p v-else-if="report" class="notice notice--wrong">
           Αυτός ο browser δεν αφήνει τη σελίδα να κρατήσει τίποτα: αν την κλείσεις ή την ανανεώσεις, το report και όσα

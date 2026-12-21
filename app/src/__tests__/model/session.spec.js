@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SAVE } from '../../constants/session.js'
 import { clearSession, loadSession, saveSession } from '../../model/session.js'
 import { dayOf } from '../../util/days.js'
 import { createMemoryStorage } from '../helpers/memoryStorage.js'
@@ -16,7 +17,7 @@ describe('what the browser keeps', () => {
   it('gives back what was saved', () => {
     const storage = createMemoryStorage()
 
-    expect(saveSession(storage, session)).toBe(true)
+    expect(saveSession(storage, session)).toBe(SAVE.KEPT)
     expect(loadSession(storage)).toEqual(session)
   })
 
@@ -74,16 +75,28 @@ describe('what the browser keeps', () => {
   })
 
   it('says so when the browser refuses to keep anything', () => {
-    const fullStorage = {
+    const refusingStorage = {
       ...createMemoryStorage(),
       setItem() {
-        throw new Error('QuotaExceededError')
+        throw new Error('SecurityError')
       },
     }
 
-    expect(saveSession(fullStorage, session)).toBe(false)
-    expect(saveSession(null, session)).toBe(false)
+    expect(saveSession(refusingStorage, session)).toBe(SAVE.REFUSED)
+    expect(saveSession(null, session)).toBe(SAVE.REFUSED)
     expect(loadSession(null)).toBeNull()
     expect(clearSession(null)).toBe(false)
+  })
+
+  it('tells a full storage apart, as browsers name it', () => {
+    for (const name of ['QuotaExceededError', 'NS_ERROR_DOM_QUOTA_REACHED']) {
+      const fullStorage = {
+        ...createMemoryStorage(),
+        setItem() {
+          throw new DOMException('full', name)
+        },
+      }
+      expect(saveSession(fullStorage, session)).toBe(SAVE.FULL)
+    }
   })
 })

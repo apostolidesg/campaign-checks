@@ -40,6 +40,7 @@ const {
   rejectedFileName,
   activeSheetName,
   isKept,
+  isStorageFull,
   settings,
   sheetNames,
   computedSheets,
@@ -138,7 +139,12 @@ function downloadExcel() {
     <AppSidebar :section="shownSection" @go="go" />
 
     <main id="main" ref="mainElement" class="page" tabindex="-1">
-      <PageMessages :rejection="rejection" :loaded="loadedMessage" @dismiss="lastLoad = null" />
+      <PageMessages
+        :rejection="rejection"
+        :loaded="loadedMessage"
+        :is-storage-full="isStorageFull"
+        @dismiss="lastLoad = null"
+      />
 
       <OverviewPage
         v-if="shownSection === SECTION.OVERVIEW"
@@ -158,6 +164,7 @@ function downloadExcel() {
         :sheet-names="sheetNames"
         :is-dragging-over="isDraggingOver"
         :is-kept="isKept"
+        :is-storage-full="isStorageFull"
         @file="loadFile"
         @show-campaigns="go(SECTION.TABLES)"
       />
@@ -166,6 +173,7 @@ function downloadExcel() {
         v-else-if="shownSection === SECTION.SETTINGS"
         :report="report"
         :is-kept="isKept"
+        :is-storage-full="isStorageFull"
         :pause-days="settings.shortestPauseInDays"
         @pause="setShortestPause"
         @clear="startOver"

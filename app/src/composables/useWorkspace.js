@@ -1,5 +1,6 @@
 import { computed, reactive, ref, shallowRef, watchEffect } from 'vue'
 import { DEFAULT_KPI } from '../constants/kpis.js'
+import { SAVE } from '../constants/session.js'
 import { DEFAULT_SETTINGS } from '../constants/settings.js'
 import { isByDay as isReportByDay, readCampaigns } from '../model/campaigns.js'
 import { kpiRowsOf, withKpiAdded, withKpiHidden, withTyped } from '../model/kpiRows.js'
@@ -14,6 +15,7 @@ export function useWorkspace(storage, today) {
   const rejectedFileName = ref('')
   const activeSheetName = ref('')
   const isKept = ref(false)
+  const isStorageFull = ref(false)
   const typedBySheet = reactive({})
   const settings = reactive({ ...DEFAULT_SETTINGS })
 
@@ -71,6 +73,7 @@ export function useWorkspace(storage, today) {
     clearSession(storage)
     report.value = null
     rejectedFileName.value = ''
+    isStorageFull.value = false
     activeSheetName.value = ''
     Object.assign(settings, DEFAULT_SETTINGS)
     for (const sheetName of Object.keys(typedBySheet)) delete typedBySheet[sheetName]
@@ -90,7 +93,9 @@ export function useWorkspace(storage, today) {
   watchEffect(() => {
     if (report.value === null) return
     const { fileName, text, loadedOn } = report.value
-    isKept.value = saveSession(storage, { fileName, text, loadedOn, typedBySheet, activeSheetName: activeSheetName.value, settings })
+    const saved = saveSession(storage, { fileName, text, loadedOn, typedBySheet, activeSheetName: activeSheetName.value, settings })
+    isKept.value = saved === SAVE.KEPT
+    isStorageFull.value = saved === SAVE.FULL
   })
 
   return {
@@ -98,6 +103,7 @@ export function useWorkspace(storage, today) {
     rejectedFileName,
     activeSheetName,
     isKept,
+    isStorageFull,
     settings,
     isByDay,
     sheetNames,

@@ -2,14 +2,19 @@
 defineProps({
   rejection: { type: String, default: '' },
   loaded: { type: String, default: '' },
+  isStorageFull: { type: Boolean, default: false },
 })
 const emit = defineEmits(['dismiss'])
 </script>
 
 <template>
-  <div v-if="rejection || loaded" class="page-messages">
+  <div v-if="rejection || loaded || isStorageFull" class="page-messages">
+    <p v-if="isStorageFull" class="message message--wrong" role="alert">
+      Η μνήμη του browser γέμισε και οι τελευταίες αλλαγές δεν κρατήθηκαν. Μένουν μέχρι να κλείσεις ή να ανανεώσεις τη
+      σελίδα. Κατέβασε το Excel για να μη χαθούν.
+    </p>
     <p v-if="rejection" class="message message--wrong" role="alert">{{ rejection }}</p>
-    <div v-else class="message message--done" role="status">
+    <div v-else-if="loaded" class="message message--done" role="status">
       <p>{{ loaded }}</p>
       <button type="button" class="message-close" aria-label="Κλείσε το μήνυμα" @click="emit('dismiss')">×</button>
     </div>
@@ -20,6 +25,11 @@ const emit = defineEmits(['dismiss'])
 .page-messages {
   max-width: 1120px;
   margin-bottom: 20px;
+}
+
+.page-messages {
+  display: grid;
+  gap: 8px;
 }
 
 .message {
