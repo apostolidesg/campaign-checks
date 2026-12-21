@@ -3,13 +3,16 @@ import { computed, ref } from 'vue'
 import ActionButton from './components/ActionButton.vue'
 import CampaignTable from './components/CampaignTable.vue'
 import FileButton from './components/FileButton.vue'
+import PacingTable from './components/PacingTable.vue'
 import PauseSetting from './components/PauseSetting.vue'
 import ReportPicker from './components/ReportPicker.vue'
 import SheetTabs from './components/SheetTabs.vue'
 import StartOver from './components/StartOver.vue'
+import ViewSwitch from './components/ViewSwitch.vue'
 import { useWorkspace } from './composables/useWorkspace.js'
 import { META_SEPARATOR, TOOL_NAME } from './constants/sheet.js'
 import { PANEL_ID } from './constants/tabs.js'
+import { VIEW } from './constants/views.js'
 import { XLSX_MIME_TYPE } from './constants/xlsx.js'
 import { buildWorkbook, exportFileName } from './model/workbook.js'
 import { browserStorage } from './util/browserStorage.js'
@@ -21,6 +24,7 @@ import { writeXlsx } from './util/xlsx.js'
 
 const today = todayAsDay()
 const isDraggingOver = ref(false)
+const activeView = ref(VIEW.TABLE)
 
 const {
   report,
@@ -102,10 +106,24 @@ function downloadExcel() {
 
       <PauseSetting v-if="isByDay" :days="settings.shortestPauseInDays" @change="setShortestPause" />
 
-      <SheetTabs v-model="activeSheetName" :names="sheetNames" :panel-id="PANEL_ID" />
+      <div class="sheet-bar">
+        <SheetTabs v-model="activeSheetName" :names="sheetNames" :panel-id="PANEL_ID" />
+        <ViewSwitch v-model="activeView" />
+      </div>
 
       <div class="sheet">
+        <PacingTable
+          v-if="activeView === VIEW.PACING"
+          :key="`pacing-${activeSheetName}`"
+          :rows="activeRows"
+          :panel-id="PANEL_ID"
+          :labelled-by="activeTabId"
+          @typed="setTyped"
+          @add-kpi="addKpi"
+          @hide-kpi="hideKpi"
+        />
         <CampaignTable
+          v-else
           :key="activeSheetName"
           :rows="activeRows"
           :panel-id="PANEL_ID"
@@ -188,6 +206,14 @@ function downloadExcel() {
   margin-bottom: 20px;
   color: var(--wrong);
   font-weight: 500;
+}
+
+.sheet-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .sheet {
