@@ -30,6 +30,7 @@ const facts = computed(() => {
       </div>
     </dl>
     <p v-else class="empty">Δεν έχει φορτωθεί report ακόμα.</p>
+    <p v-if="report" class="kept">Μένουν μόνο σε αυτόν τον browser.</p>
   </section>
 </template>
 
@@ -55,6 +56,14 @@ const facts = computed(() => {
   margin: 0;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.kept {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 13px;
 }
 
 .empty {

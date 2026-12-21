@@ -13,6 +13,14 @@ describe('the overview', () => {
     expect(page).toContain('Φόρτωση report')
   })
 
+  it('shows the facts of the report beside the work, with where it is kept', async () => {
+    const report = { fileName: 'report.csv', period: 'All time', loadedOn: 0, campaigns: [] }
+    const page = await render({ report, sheetNames: ['All years', '2026'] })
+
+    expect(page).toMatch(/<div class="overview-main"[^>]*>.*<\/div><aside class="overview-aside"[^>]*>.*Τρέχοντα δεδομένα/s)
+    expect(page).toContain('Μένουν μόνο σε αυτόν τον browser.')
+  })
+
   it('does not say so on a first visit', async () => {
     const page = await render({ report: null })
 

@@ -15,35 +15,56 @@ const emit = defineEmits(['go'])
   <div class="overview">
     <PageHeader title="Επισκόπηση" description="Πού βρίσκονται οι καμπάνιες σήμερα, με μια ματιά." />
 
-    <section v-if="report === null" class="card empty" aria-labelledby="empty-title">
-      <p v-if="wasCleared" class="cleared" role="status">
-        Σβήστηκαν το report και όσα είχες γράψει, από αυτόν τον browser.
-      </p>
-      <h2 id="empty-title" class="empty-title">Δεν έχει φορτωθεί report ακόμα</h2>
-      <p class="empty-text">Φόρτωσε το Campaign report του Google Ads για να δεις πού βρίσκεται κάθε καμπάνια.</p>
-      <a :href="`#${SECTION.IMPORT}`" class="empty-action" @click.prevent="emit('go', SECTION.IMPORT)">
-        Φόρτωση report
-      </a>
-    </section>
-
-    <CurrentData v-else class="overview-data" :report="report" :sheet-names="sheetNames" />
+    <div class="overview-grid">
+      <div class="overview-main">
+        <section v-if="report === null" class="card empty" aria-labelledby="empty-title">
+          <p v-if="wasCleared" class="cleared" role="status">
+            Σβήστηκαν το report και όσα είχες γράψει, από αυτόν τον browser.
+          </p>
+          <h2 id="empty-title" class="empty-title">Δεν έχει φορτωθεί report ακόμα</h2>
+          <p class="empty-text">Φόρτωσε το Campaign report του Google Ads για να δεις πού βρίσκεται κάθε καμπάνια.</p>
+          <a :href="`#${SECTION.IMPORT}`" class="empty-action" @click.prevent="emit('go', SECTION.IMPORT)">
+            Φόρτωση report
+          </a>
+        </section>
+        <slot v-else />
+      </div>
+      <aside v-if="report" class="overview-aside" aria-labelledby="current-data-title">
+        <CurrentData :report="report" :sheet-names="sheetNames" />
+      </aside>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.overview {
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  align-items: start;
+  gap: 24px;
+  max-width: 1120px;
+}
+
+.overview-main {
   display: grid;
   gap: 16px;
-  align-content: start;
-  max-width: 760px;
+  min-width: 0;
 }
 
-.overview > .page-head {
-  margin-bottom: 0;
+.overview-aside {
+  position: sticky;
+  top: 24px;
 }
 
-.overview-data {
-  max-width: 360px;
+@media (max-width: 1100px) {
+  .overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .overview-aside {
+    position: static;
+    order: -1;
+  }
 }
 
 .empty {
