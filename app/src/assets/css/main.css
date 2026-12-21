@@ -18,6 +18,8 @@
   --wrong-soft: #f8e7e7;
   --amber: #9a5410;
   --track: #e4e7ec;
+  --accent: #0f6b63;
+  --accent-soft: #e3f1ef;
   --highlight: #cfd8ea;
   --shade: rgb(19 25 38 / 22%);
   --shade-soft: rgb(19 25 38 / 10%);
@@ -64,6 +66,21 @@ select {
 table {
   font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
+}
+
+.card {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.page-title {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 ::selection {

@@ -9,8 +9,8 @@ import { createMemoryStorage } from './helpers/memoryStorage.js'
 
 const csvText = readFileSync(new URL('./fixtures/report-by-year.csv', import.meta.url), 'utf8')
 
-function pageWith(storage) {
-  vi.stubGlobal('window', { localStorage: storage })
+function pageWith(storage, hash = '') {
+  vi.stubGlobal('window', { localStorage: storage, location: { hash } })
   return renderToString(createSSRApp(App))
 }
 
@@ -41,14 +41,39 @@ describe('the page', () => {
     const page = await pageWith(storage)
 
     expect(page).toContain('Demo | Search | Brand')
-    expect(page).toContain('report.csv · φορτώθηκε 5 Ιανουαρίου 2026 · περίοδος All time')
+    expect(page).toMatch(/<h1 class="page-title"[^>]*>Καμπάνιες<\/h1>/)
+    expect(page).toContain('περίοδος All time')
     expect(page).toContain('Κατέβασε το Excel')
-    expect(page).toContain('κρατιούνται σε αυτόν τον browser')
-    expect(page).toContain('Από 7 μέρες στη σειρά χωρίς κίνηση')
-    expect(page).toMatch(/<header[^>]*>.*>\s*Ξεκίνα από την αρχή\s*<\/button>.*<\/header>/s)
-    expect(page).not.toContain('Καθάρισέ τα')
-    expect(page).not.toContain('Παύση είναι από')
+    expect(page).toMatch(/<aside[^>]*>.*>\s*Ξεκίνα από την αρχή\s*<\/button>.*<\/aside>/s)
+    expect(page).toMatch(/aria-current="page"[^>]*>.*Καμπάνιες/s)
     expect(page).not.toContain('Σύρε εδώ το αρχείο .csv')
+  })
+
+  it('shows the file, what is kept and the current data on the import page', async () => {
+    const storage = createMemoryStorage()
+    saveSession(storage, {
+      fileName: 'report.csv',
+      text: csvText,
+      loadedOn: dayOf(2026, 0, 5),
+      typedBySheet: {},
+      activeSheetName: '2025',
+    })
+
+    const page = await pageWith(storage, '#import')
+
+    expect(page).toContain('Σύρε εδώ το αρχείο .csv')
+    expect(page).toContain('κρατιούνται σε αυτόν τον browser')
+    expect(page).toContain('Οι πρώτες γραμμές του αρχείου')
+    expect(page).toContain('Τρέχοντα δεδομένα')
+    expect(page).toContain('5 Ιανουαρίου 2026')
+    expect(page).not.toContain('Παύση είναι από')
+  })
+
+  it('explains the rules on the help page', async () => {
+    const page = await pageWith(createMemoryStorage(), '#help')
+
+    expect(page).toContain('Πορτοκαλί κελί')
+    expect(page).toContain('Από 7 μέρες στη σειρά χωρίς κίνηση')
   })
 
   it('groups the columns and names once what is the same on every row', async () => {
@@ -115,10 +140,10 @@ describe('the page', () => {
       settings: { shortestPauseInDays: 10 },
     })
 
-    const page = await pageWith(storage)
+    const page = await pageWith(storage, '#import')
 
     expect(page).toContain('Παύση είναι από')
     expect(page).toMatch(/<input class="number-input"[^>]*value="10"[^>]*aria-label="Από πόσες μέρες στη σειρά χωρίς κίνηση είναι παύση"/)
-    expect(page).toContain('Από 10 μέρες στη σειρά χωρίς κίνηση')
+    expect(await pageWith(storage, '#help')).toContain('Από 10 μέρες στη σειρά χωρίς κίνηση')
   })
 })

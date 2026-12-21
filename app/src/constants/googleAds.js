@@ -28,3 +28,7 @@ export const REQUIRED_COLUMNS = [CAMPAIGN_COLUMN, COLUMN_BY_KPI[CLICKS]]
 export const ACTIVITY_COLUMNS = ['Impr.', 'Clicks', 'Cost']
 
 export const TOTAL_PREFIX = 'Total:'
+
+export const TIME_COLUMNS = [DAY_COLUMN, MONTH_COLUMN, YEAR_COLUMN]
+export const PREVIEW_COLUMNS = [CAMPAIGN_COLUMN, STATUS_COLUMN, CAMPAIGN_TYPE_COLUMN, 'Impr.', 'Clicks', COST_COLUMN]
+export const PREVIEW_ROW_COUNT = 5

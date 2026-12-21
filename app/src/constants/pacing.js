@@ -12,7 +12,7 @@ export const RESULT = {
 }
 
 export const PACE_RULE = 'Στον ρυθμό: το Cost % είναι τουλάχιστον το 90% του Days %. Στο Excel: Cost% / DAYS %.'
-export const RESULT_RULE = 'Μπροστά: το Target % είναι πάνω από το Cost %. Στο Excel: COST% / TARGET %.'
+export const RESULT_RULE = 'Μπροστά: το Target % είναι ίσο ή πάνω από το Cost %. Στο Excel: COST% / TARGET %.'
 
 export const FULL_SHARE = 1
 export const PERCENT_SCALE = 100
