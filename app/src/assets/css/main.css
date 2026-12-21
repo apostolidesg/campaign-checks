@@ -13,7 +13,16 @@
   --mark: #f8cbad;
   --mark-edge: #d98a58;
   --wrong: #a3262d;
+  --right: #1d6b3c;
+  --right-soft: #e6f2ea;
+  --wrong-soft: #f8e7e7;
+  --amber: #9a5410;
+  --track: #e4e7ec;
+  --accent: #0f6b63;
+  --accent-soft: #e3f1ef;
   --highlight: #cfd8ea;
+  --shade: rgb(19 25 38 / 22%);
+  --shade-soft: rgb(19 25 38 / 10%);
 
   --radius-control: 8px;
   --radius-panel: 14px;
@@ -59,9 +68,33 @@ table {
   font-variant-numeric: tabular-nums;
 }
 
+.card {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
 ::selection {
   background: var(--highlight);
   color: var(--ink);
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 10px 16px;
+  border-radius: var(--radius-control);
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
 }
 
 :focus-visible {

@@ -27,14 +27,14 @@ describe('the site', () => {
 
     expect(page).toContain('Δες πώς πάνε οι καμπάνιες σου.')
     expect(page).toMatch(/<a[^>]*href="\/campaign-checks\/"[^>]*>\s*Ξεκίνα\s*<\/a>/)
-    expect(page).not.toContain('Σύρε εδώ το αρχείο .csv')
+    expect(page).not.toContain('Δεν έχει φορτωθεί report ακόμα')
   })
 
   it('shows the tool at its own address', async () => {
     const page = await siteAt('/campaign-checks/')
 
     expect(page).toContain('Campaign Checks')
-    expect(page).toContain('Σύρε εδώ το αρχείο .csv')
+    expect(page).toContain('Δεν έχει φορτωθεί report ακόμα')
   })
 
   it('keeps the address the details and privacy page has today', async () => {

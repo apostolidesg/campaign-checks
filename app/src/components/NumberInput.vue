@@ -7,6 +7,7 @@ const props = defineProps({
   value: { type: Number, default: null },
   kind: { type: String, required: true },
   label: { type: String, required: true },
+  placeholder: { type: String, default: '' },
 })
 const emit = defineEmits(['change', 'wrong'])
 
@@ -48,6 +49,7 @@ function cancelEditing(event) {
     autocomplete="off"
     :value="shownText"
     :aria-label="label"
+    :placeholder="placeholder"
     :aria-invalid="isWrong"
     @focus="startEditing"
     @input="draft = $event.target.value"
@@ -58,6 +60,11 @@ function cancelEditing(event) {
 </template>
 
 <style scoped>
+.number-input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
 .number-input {
   width: 112px;
   padding: 4px 8px;

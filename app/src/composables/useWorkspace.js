@@ -1,8 +1,11 @@
 import { computed, reactive, ref, shallowRef, watchEffect } from 'vue'
+import { DEFAULT_KPI } from '../constants/kpis.js'
+import { SAVE } from '../constants/session.js'
 import { DEFAULT_SETTINGS } from '../constants/settings.js'
-import { computeRow } from '../model/campaignRow.js'
 import { isByDay as isReportByDay, readCampaigns } from '../model/campaigns.js'
+import { kpiRowsOf, withKpiAdded, withKpiHidden, withTyped } from '../model/kpiRows.js'
 import { readReport } from '../model/readReport.js'
+import { orderRows } from '../model/rowOrder.js'
 import { clearSession, loadSession, saveSession } from '../model/session.js'
 import { isPauseLength } from '../model/settings.js'
 import { buildSheets } from '../model/sheets.js'
@@ -12,6 +15,7 @@ export function useWorkspace(storage, today) {
   const rejectedFileName = ref('')
   const activeSheetName = ref('')
   const isKept = ref(false)
+  const isStorageFull = ref(false)
   const typedBySheet = reactive({})
   const settings = reactive({ ...DEFAULT_SETTINGS })
 
@@ -22,7 +26,8 @@ export function useWorkspace(storage, today) {
   const computedSheets = computed(() =>
     sheets.value.map((sheet) => {
       const typedInSheet = typedBySheet[sheet.name] ?? {}
-      return { name: sheet.name, rows: sheet.rows.map((row) => computeRow(row, typedInSheet[row.campaign], today)) }
+      const rows = sheet.rows.flatMap((row) => kpiRowsOf(row, typedInSheet[row.campaign], today))
+      return { name: sheet.name, rows: orderRows(rows) }
     }),
   )
 
@@ -42,10 +47,22 @@ export function useWorkspace(storage, today) {
     rejectedFileName.value = isReport ? '' : fileName
   }
 
-  function setTyped({ campaign, key, value }) {
+  function changePlan(campaign, change) {
     const typedInSheet = (typedBySheet[activeSheetName.value] ??= {})
-    const typedForCampaign = (typedInSheet[campaign] ??= {})
-    typedForCampaign[key] = value
+    const defaultKpi = report.value.campaigns.find((each) => each.campaign === campaign)?.defaultKpi ?? DEFAULT_KPI
+    typedInSheet[campaign] = change(typedInSheet[campaign], defaultKpi)
+  }
+
+  function setTyped({ campaign, kpi, key, value }) {
+    changePlan(campaign, (typed, defaultKpi) => withTyped(typed, defaultKpi, { kpi, key, value }))
+  }
+
+  function addKpi({ campaign, kpi }) {
+    changePlan(campaign, (typed, defaultKpi) => withKpiAdded(typed, defaultKpi, kpi))
+  }
+
+  function hideKpi({ campaign, kpi }) {
+    changePlan(campaign, (typed, defaultKpi) => withKpiHidden(typed, defaultKpi, kpi))
   }
 
   function setShortestPause(days) {
@@ -56,6 +73,7 @@ export function useWorkspace(storage, today) {
     clearSession(storage)
     report.value = null
     rejectedFileName.value = ''
+    isStorageFull.value = false
     activeSheetName.value = ''
     Object.assign(settings, DEFAULT_SETTINGS)
     for (const sheetName of Object.keys(typedBySheet)) delete typedBySheet[sheetName]
@@ -75,7 +93,9 @@ export function useWorkspace(storage, today) {
   watchEffect(() => {
     if (report.value === null) return
     const { fileName, text, loadedOn } = report.value
-    isKept.value = saveSession(storage, { fileName, text, loadedOn, typedBySheet, activeSheetName: activeSheetName.value, settings })
+    const saved = saveSession(storage, { fileName, text, loadedOn, typedBySheet, activeSheetName: activeSheetName.value, settings })
+    isKept.value = saved === SAVE.KEPT
+    isStorageFull.value = saved === SAVE.FULL
   })
 
   return {
@@ -83,6 +103,7 @@ export function useWorkspace(storage, today) {
     rejectedFileName,
     activeSheetName,
     isKept,
+    isStorageFull,
     settings,
     isByDay,
     sheetNames,
@@ -90,6 +111,8 @@ export function useWorkspace(storage, today) {
     activeRows,
     loadReport,
     setTyped,
+    addKpi,
+    hideKpi,
     setShortestPause,
     clear,
   }

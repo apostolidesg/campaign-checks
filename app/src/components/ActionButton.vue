@@ -2,11 +2,12 @@
 defineProps({
   label: { type: String, required: true },
   isPrimary: { type: Boolean, default: false },
+  isDanger: { type: Boolean, default: false },
 })
 </script>
 
 <template>
-  <button type="button" class="action-button" :class="{ 'action-button--primary': isPrimary }">
+  <button type="button" class="action-button" :class="{ 'action-button--primary': isPrimary, 'action-button--danger': isDanger }">
     {{ label }}
   </button>
 </template>
@@ -36,5 +37,15 @@ defineProps({
 .action-button--primary:hover {
   border-color: var(--ink-hover);
   background: var(--ink-hover);
+}
+.action-button--danger,
+.action-button--danger:hover {
+  border-color: var(--wrong);
+  background: var(--wrong);
+  color: var(--surface);
+}
+
+.action-button--danger:hover {
+  filter: brightness(0.9);
 }
 </style>
