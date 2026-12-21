@@ -118,7 +118,7 @@ One Vue app, the one in `app/`. Everything is a component, so pieces can be adde
    - `robots.txt` and `sitemap.xml` list the right pages.
    - The landing and the privacy page have no forms.
 2. **Lighthouse inside the Netlify build.** Accessibility 100, best practices 100, SEO 100, performance at least 90. Below that, nothing is published.
-3. **By hand, on big changes.** Keyboard, VoiceOver, a phone's width, zoom at 200% and 400%. A short list in the repo.
+3. **By hand, on big changes.** Keyboard, VoiceOver, a phone's width, zoom at 200% and 400%. The list is `docs/checks-by-hand.md`.
 
 Left behind from the old gate: everything about previews, leads, sector packs, themes and school wording;
 the automatic design detector (it needs a program this Mac does not have, so it stays a pass by hand);
@@ -136,6 +136,16 @@ that applies `_headers`: the tool works, the Excel downloads, and every attempt 
 - George, once: connect the Netlify site `algiodev-gr` to the repo and set `production` as the branch.
 - George, each time: `git push origin main:production`.
 - The domain and the Netlify site stay as they are. Headers and redirects move over from the old site.
+
+### The first publish, in this order
+
+The first publish replaces the live site at once, so it is done behind a lock.
+
+1. In Netlify, on the site `algiodev-gr`: Deploys, "Lock to stop auto publishing". The live site stays as it is. Netlify's docs: new pushes are still built, each at an address of its own, but not published.
+2. Connect the site to the GitHub repo and set `production` as the production branch. The docs do not say whether connecting builds at once; behind the lock it does not matter.
+3. `git push origin main:production`.
+4. Open the address of that build and go through `docs/checks-by-hand.md`. Look also at what Netlify's docs leave open: the `noindex` header on `/campaign-checks/`, the security headers on a page the app answers (`/aporrito/`), and that a push to `main` builds nothing.
+5. "Publish deploy" on that build. Unlock when the site is seen to be right.
 
 ## Order of steps
 
