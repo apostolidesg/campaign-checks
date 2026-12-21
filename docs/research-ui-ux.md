@@ -49,3 +49,23 @@ Smaller, can ride with any step: a sticky header row on long tables; the table g
 - Numbers are centred, as in her sheet (his rule). Right-aligned numbers are easier to compare. Keep centred?
 - Platform, Type, Country: out of the table when they are the same on every row, or always out?
 - Is the page used on a phone at all? Today it works there, but only as a scroll; I would not spend a step on it.
+
+## Public examples to copy a style from (2026-12-21)
+
+George found the KPI rows ("+ KPI", ×) unclear and asked for real examples. Links open without an account
+unless marked. Layout notes come from each page's text; nobody here has seen the screenshots yet.
+
+| Example | What it shows |
+|---|---|
+| [Search Ads 360 — report on plans](https://support.google.com/sa360/answer/12559151) | Plans grouped by metric; a group row says "x of y on track" with a pacing bar; a flat list with Metric, Target, Actual, Forecast. Closest to one campaign with several KPIs. |
+| [Google Ads — budget pacing insights](https://support.google.com/google-ads/answer/13685469) | One status word per campaign: "On track", "Budget remaining", "Limited by budget". |
+| [Google Ads — budget report](https://support.google.com/google-ads/answer/9962086) | Daily spend bars, cost-to-date line, limit line, forecast. |
+| [Optmyzr budget dashboard](https://help.optmyzr.com/en/articles/11080391-budget-dashboard-user-guide) (tool needs login) | Target, spent, remaining, pacing %; target edited with a pencil. |
+| [Two Minute Reports — goals](https://twominutereports.com/goals) (tool needs login) | Current, target, progress, a status pill; daily spend needed to stay on budget. |
+| [Shape.io — budget view](https://intercom.help/shape-8c4a8992b8eb/en/articles/10159348-budget-view) | Campaigns under a budget, status grid, ideal vs actual pace. |
+| [Airtable — media budget pacing](https://www.airtable.com/use-cases/media-campaign-budget-pacing-tech) | Campaign row with child rows that roll up; spreadsheet-like editing. |
+| [IBM Carbon DataTable](https://carbondesignsystem.com/components/data-table/usage/) · [demo](https://react.carbondesignsystem.com/?path=/story/components-datatable-basic--default) | Expandable rows with a chevron, expand-all, compact rows, a toolbar. |
+| [GitHub Primer DataTable](https://primer.style/components/data-table) | Densities, right-aligned numbers, one "⋯" menu per row. |
+| [Atlassian Dynamic Table](https://atlassian.design/components/dynamic-table/examples) | Status as a labelled lozenge, never colour alone. |
+| [AG Grid tree data](https://www.ag-grid.com/javascript-data-grid/tree-data/) · [master/detail](https://www.ag-grid.com/javascript-data-grid/master-detail/) | Parent row with indented child rows that sum up (paid; the idea only). |
+| [TanStack Table, Vue sub-rows](https://tanstack.com/table/latest/docs/framework/vue/examples/sub-components) | Free code path for parent and child rows in Vue (not opened). |
