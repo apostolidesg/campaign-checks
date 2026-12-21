@@ -1,5 +1,5 @@
 <script setup>
-import { NAV_ITEMS } from '../constants/sections.js'
+import { NAV_GROUPS, SECTION } from '../constants/sections.js'
 import { TOOL_NAME } from '../constants/sheet.js'
 import NavIcon from './NavIcon.vue'
 import StartOver from './StartOver.vue'
@@ -14,24 +14,26 @@ const emit = defineEmits(['go', 'clear'])
 <template>
   <aside class="sidebar">
     <div class="sidebar-inner">
-      <p class="brand">
+      <a :href="`#${SECTION.OVERVIEW}`" class="brand" @click.prevent="emit('go', SECTION.OVERVIEW)">
         <span class="brand-mark" aria-hidden="true">CC</span>
         <span class="brand-name">{{ TOOL_NAME }}</span>
-      </p>
+      </a>
 
       <nav class="nav" aria-label="Ενότητες">
-        <a
-          v-for="item in NAV_ITEMS"
-          :key="item.key"
-          :href="`#${item.key}`"
-          class="nav-link"
-          :class="{ 'nav-link--active': item.key === section }"
-          :aria-current="item.key === section ? 'page' : undefined"
-          @click.prevent="emit('go', item.key)"
-        >
-          <NavIcon :name="item.icon" />
-          {{ item.label }}
-        </a>
+        <ul v-for="(items, index) in NAV_GROUPS" :key="index" class="nav-list" :class="{ 'nav-list--utility': index > 0 }">
+          <li v-for="item in items" :key="item.key">
+            <a
+              :href="`#${item.key}`"
+              class="nav-link"
+              :class="{ 'nav-link--active': item.key === section }"
+              :aria-current="item.key === section ? 'page' : undefined"
+              @click.prevent="emit('go', item.key)"
+            >
+              <NavIcon :name="item.icon" />
+              {{ item.label }}
+            </a>
+          </li>
+        </ul>
       </nav>
 
       <div v-if="hasReport" class="sidebar-foot">
@@ -60,8 +62,12 @@ const emit = defineEmits(['go', 'clear'])
 .brand {
   display: flex;
   align-items: center;
+  align-self: start;
   gap: 10px;
-  padding: 0 8px;
+  padding: 4px 8px;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  text-decoration: none;
 }
 
 .brand-mark {
@@ -81,8 +87,23 @@ const emit = defineEmits(['go', 'clear'])
 }
 
 .nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.nav-list {
   display: grid;
   gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-list--utility {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 
 .nav-link {
@@ -109,9 +130,7 @@ const emit = defineEmits(['go', 'clear'])
 }
 
 .sidebar-foot {
-  margin-top: auto;
   padding-top: 16px;
-  border-top: 1px solid var(--line);
 }
 
 @media (max-width: 900px) {
@@ -131,8 +150,25 @@ const emit = defineEmits(['go', 'clear'])
   }
 
   .nav {
+    flex: 1 1 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  .nav-list {
     display: flex;
     flex-wrap: wrap;
+  }
+
+  .nav-link {
+    white-space: nowrap;
+  }
+
+  .nav-list--utility {
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
 
   .sidebar-foot {

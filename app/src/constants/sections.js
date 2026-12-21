@@ -6,13 +6,20 @@ export const SECTION = {
   HELP: 'help',
 }
 
+export const NAV_GROUP = {
+  WORK: 'work',
+  UTILITY: 'utility',
+}
+
 export const NAV_ITEMS = [
-  { key: SECTION.OVERVIEW, label: 'Επισκόπηση', icon: 'home' },
-  { key: SECTION.TABLES, label: 'Πίνακες', icon: 'table' },
-  { key: SECTION.TRIAL, label: 'Νέα όψη (δοκιμή)', icon: 'bars' },
-  { key: SECTION.IMPORT, label: 'Φόρτωση report', icon: 'upload' },
-  { key: SECTION.HELP, label: 'Πώς δουλεύει', icon: 'help' },
+  { key: SECTION.OVERVIEW, label: 'Επισκόπηση', icon: 'home', group: NAV_GROUP.WORK },
+  { key: SECTION.TABLES, label: 'Πίνακες', icon: 'table', group: NAV_GROUP.WORK },
+  { key: SECTION.TRIAL, label: 'Νέα όψη (δοκιμή)', icon: 'bars', group: NAV_GROUP.WORK },
+  { key: SECTION.IMPORT, label: 'Φόρτωση report', icon: 'upload', group: NAV_GROUP.WORK },
+  { key: SECTION.HELP, label: 'Πώς δουλεύει', icon: 'help', group: NAV_GROUP.UTILITY },
 ]
+
+export const NAV_GROUPS = Object.values(NAV_GROUP).map((group) => NAV_ITEMS.filter((item) => item.group === group))
 
 export const SHEET_SECTIONS = [SECTION.TABLES, SECTION.TRIAL]
 
