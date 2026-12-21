@@ -17,3 +17,4 @@ export const GREEN_WEIGHT = 0.7152
 export const BLUE_WEIGHT = 0.0722
 
 export const FLARE = 0.05
+export const ENHANCED_TEXT_CONTRAST = 7

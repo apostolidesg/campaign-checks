@@ -1,17 +1,20 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp } from 'vue'
+import { createMemoryHistory } from 'vue-router'
 import { renderToString } from 'vue/server-renderer'
 import ToolPage from '../../pages/ToolPage.vue'
 import { saveSession } from '../../model/session.js'
 import { dayOf } from '../../util/days.js'
+import { createAppRouter } from '../../router/index.js'
+import { createMemoryPage } from '../helpers/memoryPage.js'
 import { createMemoryStorage } from '../helpers/memoryStorage.js'
 
 const csvText = readFileSync(new URL('../fixtures/report-by-year.csv', import.meta.url), 'utf8')
 
 function pageWith(storage, hash = '') {
   vi.stubGlobal('window', { localStorage: storage, location: { hash } })
-  return renderToString(createSSRApp(ToolPage))
+  return renderToString(createSSRApp(ToolPage).use(createAppRouter(createMemoryHistory(), createMemoryPage())))
 }
 
 afterEach(() => vi.unstubAllGlobals())
@@ -68,6 +71,12 @@ describe('the tool page', () => {
 
     expect(page).toMatch(/^<div class="app-shell"[^>]*><a href="#main" class="skip-link"[^>]*>Μετάβαση στο περιεχόμενο<\/a>/)
     expect(page).toMatch(/<main id="main" class="page" tabindex="-1"/)
+  })
+
+  it('ends with the footer of the site, under the page', async () => {
+    const page = await pageWith(createMemoryStorage())
+
+    expect(page).toMatch(/<\/main><footer class="site-footer tool-footer"[\s\S]*Στοιχεία και απόρρητο[\s\S]*<\/footer><\/div>$/)
   })
 
   it('sends to the import page from an empty overview', async () => {

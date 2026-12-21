@@ -101,7 +101,7 @@ One Vue app, the one in `app/`. Everything is a component, so pieces can be adde
 - **Texts:** one file per language in `constants/`, read through a small composable. No library.
 - **Each page loads only its own code.** The landing does not download the tool.
 - **Head:** title, description, canonical address, the pair of language links and the page language are set per page.
-- **Colours:** the landing's tokens live in one file of their own. The tool keeps its colours for now.
+- **Colours:** one set for the landing and the tool, in `app/src/assets/css/colours.css` (George, 2026-12-21). The values are the landing's; the tool's other tokens took matching values. A test keeps every colour in that file and measures every pair.
 - **Vite `base`** changes from `./` to `/`, because addresses now have depth.
 - **Kept data:** the tool's report and typed numbers stay where they are in the browser, the same in both languages.
 
@@ -151,7 +151,7 @@ One step at a time. George names each one.
 8. The tool in English.
 9. Netlify, and the first publish. Publishing is George's action.
 
-Later: the tool takes the new colours; ready HTML without JavaScript, if we want it.
+Later: ready HTML without JavaScript, if we want it.
 
 ## Accepted
 
@@ -168,10 +168,10 @@ Later: the tool takes the new colours; ready HTML without JavaScript, if we want
 - `index.html` still tells search engines to stay away from every page. That line comes off when each page sets its own head, before the first publish.
 - After a new publish, a page left open asks for files that no longer exist and its next link does nothing. The app should reload when that happens.
 - The tool's admin frame (sidebar, pages of its own after the `#` in the address) came in from the branch `ui-ux-research` on 2026-12-21. It is the page of `/campaign-checks/`. Its pages can become addresses of their own later.
-  - The tool has its own teal (`#0f6b63`), grey and ink. The landing has the tokens above. Before the first publish one set is chosen for both. The landing's set keeps 7:1 for every text.
+  - One set of colours for both, the landing's (2026-12-21). Every text holds 7:1, except the tool's coloured words: teal links 6.9:1, teal on its tint 6.5:1, red on its tint 6.1:1, amber 5.8:1. All above 4.5:1.
   - When the page changes, the site names the tab after it and moves focus to its main heading; it does not move focus when the site first opens. Inside the tool, the tool does both for its own pages. The titles are in Greek only until the texts per language arrive.
   - The tool in English (step 8) covers the sidebar and all its pages.
-  - The landing's own pieces (name, language pills, footer, colours) are not in that branch. Step 2 is still to be built.
+  - Step 2 is built: the name, the language pills, the footer and the skip link are components. The landing, the privacy page and the not-found page sit in one frame with them. The tool carries the skip link and the footer. The «en» pill leads to the not-found page until the English pages exist.
 
 ## Not part of this
 
