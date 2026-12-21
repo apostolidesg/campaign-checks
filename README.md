@@ -48,4 +48,18 @@ npm test        # the tests
 npm run build   # the static site, in app/dist
 ```
 
-Vue 3 + Vite, plain JavaScript, Vitest.
+Vue 3 + Vite, plain JavaScript, Vitest, `vue-router`.
+
+## Addresses
+
+The app is the whole site of algiodev.gr. Each address is a page in `app/src/pages`:
+
+| Address | Page |
+|---|---|
+| `/` | the landing |
+| `/campaign-checks/` | the tool |
+| `/aporrito/` | company details and privacy |
+| anything else | "not found" |
+
+The server must answer every address with `index.html`; the app picks the page. `npm run dev` and
+`npm run preview` already do. The design of the site is in `docs/site-design.md`.

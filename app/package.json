@@ -12,7 +12,8 @@
   "dependencies": {
     "@fontsource-variable/sofia-sans": "^5.3.1",
     "@fontsource-variable/sofia-sans-semi-condensed": "^5.3.1",
-    "vue": "^3.5.48"
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.6"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.1.2",
