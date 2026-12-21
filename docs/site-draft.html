@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draft of the landing page (approved look, 2026-12-21)</title>
+<style>
+@font-face {
+  font-family: 'Sofia Sans';
+  src: url('../app/node_modules/@fontsource-variable/sofia-sans/files/sofia-sans-greek-wght-normal.woff2') format('woff2-variations');
+  font-weight: 1 1000;
+  font-display: swap;
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans';
+  src: url('../app/node_modules/@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 1 1000;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  src: url('../app/node_modules/@fontsource-variable/sofia-sans-semi-condensed/files/sofia-sans-semi-condensed-greek-wght-normal.woff2') format('woff2-variations');
+  font-weight: 1 1000;
+  font-display: swap;
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  src: url('../app/node_modules/@fontsource-variable/sofia-sans-semi-condensed/files/sofia-sans-semi-condensed-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 1 1000;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --bar: 0px;
+  --pad: clamp(20px, 4.4vw, 64px);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --font: 'Sofia Sans', system-ui, sans-serif;
+  --font-data: 'Sofia Sans Semi Condensed', 'Sofia Sans', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- the page ---------- */
+
+.page {
+  --bg: #f1f4f3;
+  --surface: #ffffff;
+  --ink: #14231f;
+  --soft: #3d4f4a;
+  --line: #dde3e1;
+  --head: #eef2f1;
+  --accent: #075e54;
+  --accent-hover: #064b43;
+  --yes: #095c3b;
+  --no: #a3262d;
+  min-height: calc(100vh - var(--bar));
+  min-height: calc(100dvh - var(--bar));
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+}
+.page ::selection { background: var(--accent); color: #ffffff; }
+
+.page :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.skip {
+  position: absolute;
+  top: calc(var(--bar) + 12px);
+  left: var(--pad);
+  z-index: 5;
+  padding: 12px 18px;
+  color: #ffffff;
+  background: var(--ink);
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-300%);
+}
+.skip:focus { transform: none; }
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px var(--pad);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-size: 1.4375rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+}
+
+.langs { display: flex; gap: 6px; }
+.langs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.langs button > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.langs button:hover > span:first-child { background: var(--surface); }
+.langs button[aria-pressed="true"] > span:first-child {
+  color: #ffffff;
+  background: var(--ink);
+}
+.langs button:focus-visible { border-radius: 999px; outline-offset: 0; }
+
+.hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px var(--pad) 56px;
+  text-align: center;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 4.6vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.lede {
+  margin: 24px 0 0;
+  max-width: 35rem;
+  font-size: clamp(1.1875rem, 1.4vw, 1.3125rem);
+  line-height: 1.5;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  margin-top: 32px;
+  padding: 0 28px 0 34px;
+  color: #ffffff;
+  background: var(--accent);
+  border-radius: 999px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+.go svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 260ms var(--ease);
+}
+.go:hover { background: var(--accent-hover); }
+.go:hover svg { transform: translateX(5px); }
+.go:active { transform: translateY(1px); }
+.page .go:focus-visible { border-radius: 999px; outline-offset: 4px; }
+.note {
+  margin: 18px 0 0;
+  max-width: 35rem;
+  line-height: 1.5;
+  color: var(--soft);
+}
+
+.sheet {
+  width: min(100%, 1040px);
+  margin: 56px 0 0;
+}
+.sheet-scroll {
+  overflow-x: auto;
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: 0 26px 48px -30px rgba(20, 35, 31, 0.42), 0 1px 3px rgba(20, 35, 31, 0.1);
+}
+.page .sheet-scroll:focus-visible { border-radius: 14px; }
+.sheet table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-family: var(--font-data);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.sheet thead th {
+  padding: 15px 16px;
+  background: var(--head);
+  font-weight: 700;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.sheet tbody th,
+.sheet tbody td {
+  padding: 15px 16px;
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+}
+.sheet tbody th { font-weight: 700; text-align: left; }
+.sheet thead th:first-child { text-align: left; }
+.sheet .check { font-weight: 800; }
+.sheet .check > span { display: inline-flex; align-items: center; gap: 8px; }
+.sheet .check svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sheet .yes { color: var(--yes); }
+.sheet .no { color: var(--no); }
+.sheet figcaption {
+  margin-top: 16px;
+  color: var(--soft);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 32px;
+  padding: 12px var(--pad) 20px;
+  color: var(--soft);
+}
+.foot p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 24px;
+  margin: 0;
+}
+.foot p > span > span { display: inline-block; margin-right: 24px; }
+.foot p > span > span:last-child { margin-right: 0; }
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.foot a:hover { color: var(--ink); text-decoration-thickness: 2px; }
+
+.sheet tbody tr:nth-child(1) { --r: 0; }
+.sheet tbody tr:nth-child(2) { --r: 1; }
+.sheet tbody tr:nth-child(3) { --r: 2; }
+.sheet tbody tr:nth-child(4) { --r: 3; }
+.sheet tbody td:nth-child(2) { --c: 0; }
+.sheet tbody td:nth-child(3) { --c: 1; }
+.sheet tbody td:nth-child(4) { --c: 2; }
+.sheet tbody td:nth-child(5) { --c: 3; }
+.sheet tbody td:nth-child(6) { --c: 4; }
+.sheet tbody td:nth-child(7) { --c: 5; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .page.play .sheet tbody td > span {
+    display: inline-flex;
+    animation: land 520ms var(--ease) both;
+    animation-delay: calc(var(--r) * 130ms + var(--c) * 70ms + 260ms);
+  }
+}
+@keyframes land {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .go, .go svg, .langs button > span:first-child { transition: none; }
+}
+
+@media (max-width: 560px) {
+  .hero { padding-bottom: 48px; }
+  .foot { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div class="page play">
+  <a class="skip" href="#main"><span data-l="el">Μετάβαση στο περιεχόμενο</span><span data-l="en" lang="en" hidden>Skip to content</span></a>
+
+  <header class="top">
+    <a class="brand" href="#">Algiodev</a>
+    <nav class="langs" aria-label="Γλώσσα / Language">
+      <button type="button" data-set="el" lang="el" aria-pressed="true"><span aria-hidden="true">ελ</span><span class="sr">Ελληνικά</span></button>
+      <button type="button" data-set="en" lang="en" aria-pressed="false"><span aria-hidden="true">en</span><span class="sr">English</span></button>
+    </nav>
+  </header>
+
+  <main class="hero" id="main" tabindex="-1">
+    <h1><span data-l="el">Δες πώς πάνε οι καμπάνιες σου.</span><span data-l="en" lang="en" hidden>See how your campaigns are doing.</span></h1>
+
+    <p class="lede"><span data-l="el">Φόρτωσε το <span lang="en">report</span> και πάρε έτοιμο τον πίνακα: πόσες μέρες έτρεξε κάθε καμπάνια, πόσο ξόδεψε και αν πάει όπως πρέπει.</span><span data-l="en" lang="en" hidden>Load your report and get a finished table: how many days each campaign ran, what it spent, and whether it is on track.</span></p>
+
+    <a class="go" href="#"><span data-l="el">Ξεκίνα</span><span data-l="en" lang="en" hidden>Start</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+
+    <p class="note"><span data-l="el">Για <span lang="en">reports</span> του <span lang="en">Google Ads</span>. Χωρίς εγγραφή. Το αρχείο μένει στον <span lang="en">browser</span> σου.</span><span data-l="en" lang="en" hidden>For Google Ads reports. No sign-up. Your file stays in your browser.</span></p>
+
+    <figure class="sheet">
+      <div class="sheet-scroll" role="region" aria-labelledby="demo-caption" tabindex="0">
+        <table lang="en" aria-labelledby="demo-caption">
+          <thead>
+            <tr><th scope="col">Plan</th><th scope="col">Start date</th><th scope="col">End date</th><th scope="col">Total days</th><th scope="col">Days %</th><th scope="col">Cost %</th><th scope="col">Cost% / DAYS %</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Search · Brand</th>
+              <td><span>1-Jan-26</span></td><td><span>31-Dec-26</span></td><td><span>328</span></td><td><span>97%</span></td><td><span>95%</span></td>
+              <td class="check yes"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>TRUE</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span data-l="el" lang="el">YouTube · Άνοιξη</span><span data-l="en" hidden>YouTube · Spring</span></th>
+              <td><span>2-Mar-26</span></td><td><span>30-Apr-26</span></td><td><span>60</span></td><td><span>100%</span></td><td><span>100%</span></td>
+              <td class="check yes"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>TRUE</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span data-l="el" lang="el">Display · Εκπτώσεις</span><span data-l="en" hidden>Display · Sales</span></th>
+              <td><span>6-Jul-26</span></td><td><span>2-Aug-26</span></td><td><span>28</span></td><td><span>100%</span></td><td><span>71%</span></td>
+              <td class="check no"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>FALSE</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span data-l="el" lang="el">Search · Χριστούγεννα</span><span data-l="en" hidden>Search · Christmas</span></th>
+              <td><span>16-Nov-26</span></td><td><span>31-Dec-26</span></td><td><span>46</span></td><td><span>78%</span></td><td><span>74%</span></td>
+              <td class="check yes"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>TRUE</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <figcaption id="demo-caption"><span data-l="el">Παράδειγμα με φανταστικές καμπάνιες.</span><span data-l="en" lang="en" hidden>An example with made-up campaigns.</span></figcaption>
+    </figure>
+  </main>
+
+  <footer class="foot">
+    <p><span data-l="el"><span>ALGIO DEV Ε.Ε.</span><span>Βριλήσσια</span></span><span data-l="en" lang="en" hidden><span>ALGIO DEV E.E.</span><span>Vrilissia, Athens</span></span></p>
+    <p><a href="#"><span data-l="el">Στοιχεία και απόρρητο</span><span data-l="en" lang="en" hidden>Company and privacy</span></a><a href="#" lang="en">info@algiodev.gr</a></p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var page = document.querySelector('.page');
+  var langButtons = Array.prototype.slice.call(document.querySelectorAll('.langs button'));
+  var texts = Array.prototype.slice.call(document.querySelectorAll('[data-l]'));
+
+  function replay() {
+    page.classList.remove('play');
+    void page.offsetWidth;
+    page.classList.add('play');
+  }
+
+  langButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var next = button.dataset.set;
+      document.documentElement.lang = next;
+      texts.forEach(function (node) { node.hidden = node.dataset.l !== next; });
+      langButtons.forEach(function (other) {
+        other.setAttribute('aria-pressed', String(other === button));
+      });
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('a[href="#"]'), function (link) {
+    link.addEventListener('click', function (event) { event.preventDefault(); });
+  });
+
+  document.querySelector('.brand').addEventListener('click', replay);
+})();
+</script>
+</body>
+</html>

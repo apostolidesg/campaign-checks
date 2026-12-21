@@ -1,0 +1,171 @@
+# algiodev.gr: the site becomes the home of the tool
+
+Agreed with George on 2026-12-21, one decision at a time. Nothing here is built yet.
+The approved look is in `docs/site-draft.html`. Open it from disk; it needs `app/node_modules` for the fonts.
+
+## Why
+
+algiodev.gr sells ready-made websites. The company no longer does that, so the landing says the wrong thing.
+The site starts over. For now it is one thing: the tool, open to anyone who wants to use it.
+More tools may come later, each at its own address.
+
+## Pages
+
+| Address | What |
+|---|---|
+| `/` and `/en/` | The landing, Greek and English |
+| `/campaign-checks/` and `/en/campaign-checks/` | The tool |
+| `/aporrito/` and `/en/privacy/` | Company details and privacy |
+| any other address | Our "not found" page |
+
+- The language is the address. Greek is the default. Nothing guesses the language from the browser.
+- `/aporrito/` keeps the address it has today.
+- `/frontistiria/` and the old samples go.
+- `robots.txt`, `sitemap.xml` and `security.txt` move over, changed for the new pages.
+- The tool keeps `noindex`, as a response header on its two addresses. The landing and the privacy page are indexable.
+
+## The landing
+
+Top to bottom:
+
+1. The name "Algiodev" as text, no mark. On the right, two small pills, «ελ» and «en». The active one is filled.
+2. Title, description, one button, one small line.
+3. A small example table with made-up campaigns, in the tool's own columns, and a caption that says it is an example.
+4. A quiet footer, one line: the company name and the town on the left; a link to the details and privacy page and the email on the right.
+
+No forms, no data-entry fields, no photos.
+
+### Copy (locked)
+
+| | Greek | English |
+|---|---|---|
+| Title | Δες πώς πάνε οι καμπάνιες σου. | See how your campaigns are doing. |
+| Description | Φόρτωσε το report και πάρε έτοιμο τον πίνακα: πόσες μέρες έτρεξε κάθε καμπάνια, πόσο ξόδεψε και αν πάει όπως πρέπει. | Load your report and get a finished table: how many days each campaign ran, what it spent, and whether it is on track. |
+| Button | Ξεκίνα | Start |
+| Small line | Για reports του Google Ads. Χωρίς εγγραφή. Το αρχείο μένει στον browser σου. | For Google Ads reports. No sign-up. Your file stays in your browser. |
+| Caption | Παράδειγμα με φανταστικές καμπάνιες. | An example with made-up campaigns. |
+| Footer link | Στοιχεία και απόρρητο | Company and privacy |
+| Skip link | Μετάβαση στο περιεχόμενο | Skip to content |
+
+The register number is not on the landing. It lives on the details and privacy page, one click away.
+
+### The example table
+
+Columns as the tool names them: Plan, Start date, End date, Total days, Days %, Cost %, Cost% / DAYS %.
+Four made-up campaigns, with Greek names on the Greek page and English names on the English one.
+The numbers follow the tool's own rules (the last column is TRUE when Cost % is at least 90% of Days %).
+The example copies the tool's look. When the tool's table changes, the example follows.
+
+## Look
+
+| Token | Value | Used for |
+|---|---|---|
+| ground | `#f1f4f3` | page |
+| surface | `#ffffff` | the table card, a pill under the pointer |
+| ink | `#14231f` | title, name, cells, pills, focus ring |
+| soft | `#3d4f4a` | description, small line, caption, table heads, footer |
+| accent | `#075e54` | the button; `#064b43` under the pointer |
+| yes | `#095c3b` | TRUE and its tick |
+| no | `#a3262d` | FALSE and its cross |
+| line | `#dde3e1` | lines between table rows |
+
+- Type: Sofia Sans, the face the tool already carries. Sofia Sans Semi Condensed in the table.
+- No text under 16px.
+- The button is a pill, 60px high. The language pills look 34px high and take 44px of touch height.
+- The card has a soft shadow and no border. Radius 14px.
+- One motion: the cells of the example land row by row when the page opens. It plays only when the system allows motion.
+- Tab icon: the tool's three bars, in the accent colour. The old "A" goes.
+
+## Accessibility
+
+The bar is WCAG 2.2, level AA. Where it costs nothing we hold AAA for text contrast.
+
+- Contrast: text at least 4.5:1 (we hold 7:1), large text 3:1, controls and meaningful marks 3:1.
+  Measured on the draft: every text 7.3:1 or more, the button's shape 6.9:1, pills, focus ring and marks 7.3:1 or more.
+  The thin row lines and the card's edge are below 3:1. They are separators and carry no information.
+- This holds for text, buttons, tables and pictures alike. For pictures: no text baked into a picture; text over a picture sits on a solid ground that passes; every picture has a description.
+- TRUE and FALSE are a word and a mark, never colour alone.
+- A skip link is the first stop of the Tab key. Every control shows a clear focus ring.
+- After a change of page the tab title changes and focus moves to the page's main heading.
+- Each page states its language. English words inside Greek text are marked as English.
+- The table is a real table with headers. Its scroll area can be reached and scrolled by keyboard when it overflows.
+
+## How it is built
+
+One Vue app, the one in `app/`. Everything is a component, so pieces can be added and taken out.
+
+- **Router:** `vue-router`. A new dependency, approved by George for this.
+- **Folders:** two new ones in `app/src`, `pages/` and `router/`. `CLAUDE.md` gets both.
+- **Pages:** landing, tool, details and privacy, not found. The tool's page is today's `App.vue`, moved as it is.
+- **Shared pieces:** the name, the language pills, the footer, the skip link. The tool uses them too.
+- **Texts:** one file per language in `constants/`, read through a small composable. No library.
+- **Each page loads only its own code.** The landing does not download the tool.
+- **Head:** title, description, canonical address, the pair of language links and the page language are set per page.
+- **Colours:** the landing's tokens live in one file of their own. The tool keeps its colours for now.
+- **Vite `base`** changes from `./` to `/`, because addresses now have depth.
+- **Kept data:** the tool's report and typed numbers stay where they are in the browser, the same in both languages.
+
+## Checks
+
+1. **Tests in the repo, no browser.** They run with `npm test` and on Netlify before every publish.
+   - Contrast of every declared colour pair against the limits above.
+   - Each page, rendered in the test: one main heading, headings in order, the skip link, a description on every picture.
+   - Both languages have the same pieces and no empty text.
+   - Links point to pages that exist.
+   - The footer carries the company and the link.
+   - No address of another site in what the pages load.
+   - The security headers are in place.
+   - `robots.txt` and `sitemap.xml` list the right pages.
+   - The landing and the privacy page have no forms.
+2. **Lighthouse inside the Netlify build.** Accessibility 100, best practices 100, SEO 100, performance at least 90. Below that, nothing is published.
+3. **By hand, on big changes.** Keyboard, VoiceOver, a phone's width, zoom at 200% and 400%. A short list in the repo.
+
+Left behind from the old gate: everything about previews, leads, sector packs, themes and school wording;
+the automatic design detector (it needs a program this Mac does not have, so it stays a pass by hand);
+the hashes of the security policy inside the HTML (the policy becomes a header).
+
+One gain from the headers: the policy can forbid the browser to send data anywhere from the site.
+Then "your file stays in your browser" is enforced by the browser itself. To be proven in a real browser.
+
+## Publishing
+
+- Netlify reads the GitHub repo. It publishes only from the branch `production`.
+- A push to `main` publishes nothing.
+- Netlify runs the tests, then the build. A red test stops the publish.
+- George, once: connect the Netlify site `algiodev-gr` to the repo and set `production` as the branch.
+- George, each time: `git push origin main:production`.
+- The domain and the Netlify site stay as they are. Headers and redirects move over from the old site.
+
+## Order of steps
+
+One step at a time. George names each one.
+
+1. Router and the skeleton of the pages. The tool moves to `/campaign-checks/`.
+2. Shared pieces: the landing's colours, the name, the language pills, the footer.
+3. The landing in Greek, with the example table and the contrast test.
+4. The texts file per language, and the landing in English.
+5. Details and privacy, and the "not found" page.
+6. Title and description per page, robots, sitemap, tab icon.
+7. The tests of the pages and of the headers.
+8. The tool in English.
+9. Netlify, and the first publish. Publishing is George's action.
+
+Later: the tool takes the new colours; ready HTML without JavaScript, if we want it.
+
+## Accepted
+
+- The pages need JavaScript to show.
+- A wrong address shows our "not found" page, but the server answers 200, not 404.
+- Link previews show the Greek title and description for every address.
+
+## Open
+
+- The company details to print on the privacy page (address, postcode, numbers). George confirms them at step 5.
+- Whether a free tool must show its register number by law is a question for the lawyer. Until then it stays on the privacy page.
+- Whether the Lighthouse step needs a line in `package.json`. Checked at step 9.
+- Step 1 moves `App.vue`, and the branch `ui-ux-research` changes it too. Joining them will need some work by hand.
+
+## Not part of this
+
+- The old folder `algiodev-site` stays untouched as an archive. George deletes it when he wants.
+- New features of the tool, and the automation with a script.
