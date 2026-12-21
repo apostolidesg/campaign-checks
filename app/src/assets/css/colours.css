@@ -1,0 +1,25 @@
+:root {
+  --ground: #f1f4f3;
+  --surface: #ffffff;
+  --well: #eef2f1;
+  --ink: #14231f;
+  --ink-hover: #26372f;
+  --ink-soft: #3d4f4a;
+  --line: #dde3e1;
+  --line-strong: #748580;
+  --accent: #075e54;
+  --accent-hover: #064b43;
+  --accent-soft: #e2efec;
+  --right: #095c3b;
+  --right-soft: #e6f2ea;
+  --wrong: #a3262d;
+  --wrong-soft: #f8e7e7;
+  --amber: #9a5410;
+  --track: #e1e7e5;
+  --mark: #f8cbad;
+  --mark-edge: #d98a58;
+  --veil: rgb(255 255 255 / 60%);
+  --backdrop: rgb(20 35 31 / 40%);
+  --shade: rgb(20 35 31 / 22%);
+  --shade-soft: rgb(20 35 31 / 10%);
+}

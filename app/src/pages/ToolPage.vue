@@ -12,6 +12,8 @@ import PageMessages from '../components/PageMessages.vue'
 import SettingsPage from '../components/SettingsPage.vue'
 import PacingTable from '../components/PacingTable.vue'
 import SheetTabs from '../components/SheetTabs.vue'
+import SiteFooter from '../components/SiteFooter.vue'
+import SkipLink from '../components/SkipLink.vue'
 import { useDocumentTitle } from '../composables/useDocumentTitle.js'
 import { useSection } from '../composables/useSection.js'
 import { useWorkspace } from '../composables/useWorkspace.js'
@@ -66,10 +68,6 @@ watch(shownSection, async () => {
   await nextTick()
   mainElement.value?.querySelector('h1')?.focus()
 })
-
-function skipToMain() {
-  mainElement.value?.focus()
-}
 
 const overviewSheet = computed(() => computedSheets.value.at(-1) ?? null)
 const attention = computed(() => (overviewSheet.value === null ? null : attentionOf(overviewSheet.value.rows)))
@@ -134,7 +132,7 @@ function downloadExcel() {
     @dragleave="stopDraggingIfLeft"
     @drop.prevent="loadDroppedFile"
   >
-    <a href="#main" class="skip-link" @click.prevent="skipToMain">Μετάβαση στο περιεχόμενο</a>
+    <SkipLink />
 
     <AppSidebar :section="shownSection" @go="go" />
 
@@ -225,6 +223,8 @@ function downloadExcel() {
         </p>
       </template>
     </main>
+
+    <SiteFooter class="tool-footer" />
   </div>
 </template>
 
@@ -232,7 +232,18 @@ function downloadExcel() {
 .app-shell {
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
   min-height: 100dvh;
+}
+
+.app-shell > :deep(.sidebar) {
+  grid-row: span 2;
+}
+
+.tool-footer {
+  --site-pad: 32px;
+
+  grid-column: 2;
 }
 
 .page {
@@ -287,12 +298,25 @@ function downloadExcel() {
 @media (max-width: 900px) {
   .app-shell {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .app-shell > :deep(.sidebar) {
+    grid-row: auto;
+  }
+
+  .tool-footer {
+    grid-column: 1;
   }
 }
 
 @media (max-width: 640px) {
   .page {
     padding: 24px 16px 48px;
+  }
+
+  .tool-footer {
+    --site-pad: 16px;
   }
 }
 </style>

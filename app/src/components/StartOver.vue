@@ -54,7 +54,7 @@ function confirm() {
 }
 
 .erase-dialog::backdrop {
-  background: rgb(15 23 42 / 0.4);
+  background: var(--backdrop);
 }
 
 .erase-title {

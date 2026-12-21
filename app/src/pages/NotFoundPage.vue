@@ -1,13 +1,16 @@
 <script setup>
 import { RouterLink } from 'vue-router'
+import SiteLayout from '../components/SiteLayout.vue'
 import { PATH } from '../constants/routes.js'
 </script>
 
 <template>
-  <main class="page">
-    <h1>Η σελίδα δεν βρέθηκε</h1>
-    <RouterLink :to="PATH.LANDING">Πήγαινε στην αρχική</RouterLink>
-  </main>
+  <SiteLayout>
+    <div class="page">
+      <h1>Η σελίδα δεν βρέθηκε</h1>
+      <RouterLink :to="PATH.LANDING">Πήγαινε στην αρχική</RouterLink>
+    </div>
+  </SiteLayout>
 </template>
 
 <style scoped>
@@ -15,6 +18,5 @@ import { PATH } from '../constants/routes.js'
   display: grid;
   gap: 16px;
   justify-items: start;
-  padding: 40px 32px;
 }
 </style>

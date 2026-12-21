@@ -169,7 +169,7 @@ Later: the tool takes the new colours; ready HTML without JavaScript, if we want
 - After a new publish, a page left open asks for files that no longer exist and its next link does nothing. The app should reload when that happens.
 - The tool's admin frame (sidebar, pages of its own after the `#` in the address) came in from the branch `ui-ux-research` on 2026-12-21. It is the page of `/campaign-checks/`. Its pages can become addresses of their own later.
   - The tool has its own teal (`#0f6b63`), grey and ink. The landing has the tokens above. Before the first publish one set is chosen for both. The landing's set keeps 7:1 for every text.
-  - The tool sets the tab title and moves focus between its own pages. The site does neither yet between the landing, the tool and the details page: leaving the tool, the tab keeps the tool's title.
+  - When the page changes, the site names the tab after it and moves focus to its main heading; it does not move focus when the site first opens. Inside the tool, the tool does both for its own pages. The titles are in Greek only until the texts per language arrive.
   - The tool in English (step 8) covers the sidebar and all its pages.
   - The landing's own pieces (name, language pills, footer, colours) are not in that branch. Step 2 is still to be built.
 

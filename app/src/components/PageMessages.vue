@@ -69,6 +69,6 @@ const emit = defineEmits(['dismiss'])
 }
 
 .message-close:hover {
-  background: rgb(255 255 255 / 0.6);
+  background: var(--veil);
 }
 </style>

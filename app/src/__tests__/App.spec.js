@@ -4,11 +4,12 @@ import { createMemoryHistory } from 'vue-router'
 import { renderToString } from 'vue/server-renderer'
 import App from '../App.vue'
 import { createAppRouter } from '../router/index.js'
+import { createMemoryPage } from './helpers/memoryPage.js'
 import { createMemoryStorage } from './helpers/memoryStorage.js'
 
 async function siteAt(address) {
   vi.stubGlobal('window', { localStorage: createMemoryStorage() })
-  const router = createAppRouter(createMemoryHistory())
+  const router = createAppRouter(createMemoryHistory(), createMemoryPage())
   const app = createSSRApp(App).use(router)
   await router.push(address)
   await router.isReady()

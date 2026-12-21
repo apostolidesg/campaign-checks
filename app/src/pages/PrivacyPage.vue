@@ -1,13 +1,16 @@
 <script setup>
 import { RouterLink } from 'vue-router'
+import SiteLayout from '../components/SiteLayout.vue'
 import { PATH } from '../constants/routes.js'
 </script>
 
 <template>
-  <main class="page">
-    <h1>Στοιχεία και απόρρητο</h1>
-    <RouterLink :to="PATH.LANDING">Αρχική</RouterLink>
-  </main>
+  <SiteLayout>
+    <div class="page">
+      <h1>Στοιχεία και απόρρητο</h1>
+      <RouterLink :to="PATH.LANDING">Αρχική</RouterLink>
+    </div>
+  </SiteLayout>
 </template>
 
 <style scoped>
@@ -15,6 +18,5 @@ import { PATH } from '../constants/routes.js'
   display: grid;
   gap: 16px;
   justify-items: start;
-  padding: 40px 32px;
 }
 </style>
