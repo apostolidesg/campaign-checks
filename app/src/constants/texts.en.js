@@ -6,7 +6,7 @@ import { CONTACT_EMAIL, SITE_NAME } from './site.js'
 export const TEXTS_EN = {
   head: {
     [PAGE.LANDING]: {
-      title: `${SITE_NAME}${TITLE_SEPARATOR}See how your campaigns are doing`,
+      title: `${TOOL_NAME}${TITLE_SEPARATOR}See how your campaigns are doing`,
       description:
         'Load your Google Ads report and get a finished table: how many days each campaign ran, what it spent, and whether it is on track. No sign-up.',
     },

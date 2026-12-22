@@ -13,7 +13,7 @@ const SITE = { en: 'site' }
 export const TEXTS_EL = {
   head: {
     [PAGE.LANDING]: {
-      title: `${SITE_NAME}${TITLE_SEPARATOR}Δες πώς πάνε οι καμπάνιες σου`,
+      title: `${TOOL_NAME}${TITLE_SEPARATOR}Δες πώς πάνε οι καμπάνιες σου`,
       description:
         'Φόρτωσε το report του Google Ads και πάρε έτοιμο τον πίνακα: πόσες μέρες έτρεξε κάθε καμπάνια, πόσο ξόδεψε και αν πάει όπως πρέπει. Χωρίς εγγραφή.',
     },

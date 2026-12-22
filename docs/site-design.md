@@ -171,8 +171,8 @@ Later: ready HTML without JavaScript, if we want it.
 
 ## Open
 
-- The texts of the privacy page are written, in both languages (`privacy.*` in the texts; the two numbers of the company in `constants/company.js`). The company details are the ones the live page prints today. George reads the whole text and confirms the details before the first publish. It was not written by a lawyer.
-- The live privacy page also explains the emails the company sent to businesses, and promises to delete their details 60 days after the last email. The new page says nothing of that. If such emails went out, a short section about them has to stay until the 60 days have passed. George answers before the first publish.
+- The texts of the privacy page are written, in both languages (`privacy.*` in the texts; the two numbers of the company in `constants/company.js`). George read the text and confirmed the company details on 2026-12-22. It was not written by a lawyer.
+- The old page's notice about emails to businesses does not come over: that work is finished (George, 2026-12-22).
 - Whether a free tool must show its register number by law is a question for the lawyer. Until then it stays on the privacy page.
 - The Lighthouse step needs a line in `package.json` (Netlify's docs: a plugin from npm goes into `devDependencies`). George says yes or no at step 9.
 - To see on the first publish, because Netlify's docs do not say: that the `noindex` header reaches the tool's address when the app answers it; that the build is skipped on every branch but `production`; that Node 24 builds.
@@ -184,7 +184,7 @@ Later: ready HTML without JavaScript, if we want it.
   - The tool in English (step 8) covers the sidebar and all its pages.
   - Step 2 is built: the name, the language pills, the footer and the skip link are components. The landing, the privacy page and the not-found page sit in one frame with them. The tool carries the skip link and the footer.
   - The language mechanism is built (step 4, the part that does not show): `/en/` and `/en/privacy/` exist, anything else under `/en/` is the "not found" page in English, the texts are one file per language and pages read them with `useTexts()`. The pieces of the site still show their Greek words at the English addresses until they are tied to the texts. `/en/campaign-checks/` waits for step 8; until then the English landing leads to the Greek tool.
-  - The titles and descriptions of the pages are written, in `constants/texts.*.js` under `head`. The landing's are made of the agreed words; George has not read them yet.
+  - The titles and descriptions of the pages are in `constants/texts.*.js` under `head`. The landing's tab title starts with the name of the tool, "Campaign Checks", in both languages (George, 2026-12-22).
   - The tab icon is the three bars on the accent colour. It is one SVG file; no PNG and no Apple touch icon yet.
   - Step 7, the tests of the pages, is in `__tests__/site/pages.spec.js`: headings in order, the skip link first, links that lead to a page that exists, every picture described or hidden, no form on the pages meant to be found, nothing loaded from another site.
   - Steps 1 to 7 are built (2026-12-21). The details and privacy page and the "not found" page have their look, in both languages. Seen in Chrome under the security policy: every page in both languages, the change of language, the keyboard order of the landing (eight stops, each with a ring), no violation. Step 8, the tool in English, is not started: until then the English landing leads to the Greek tool.

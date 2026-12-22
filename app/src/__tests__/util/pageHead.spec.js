@@ -32,6 +32,11 @@ describe('the head of a page', () => {
     expect(head.alternates).toEqual(LANDING_PAIR)
   })
 
+  it('names the landing after the tool, in both languages', () => {
+    expect(pageHead(PAGE.LANDING, LANGUAGE.EL).title).toBe('Campaign Checks – Δες πώς πάνε οι καμπάνιες σου')
+    expect(pageHead(PAGE.LANDING, LANGUAGE.EN).title).toBe('Campaign Checks – See how your campaigns are doing')
+  })
+
   it('pairs the privacy page with its English address', () => {
     expect(pageHead(PAGE.PRIVACY, LANGUAGE.EN).canonical).toBe('https://algiodev.gr/en/privacy/')
     expect(pageHead(PAGE.PRIVACY, LANGUAGE.EL).alternates).toEqual([
