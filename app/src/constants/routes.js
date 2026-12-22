@@ -9,7 +9,7 @@ export const PAGE = {
 
 export const PATHS = {
   [PAGE.LANDING]: { [LANGUAGE.EL]: '/', [LANGUAGE.EN]: '/en/' },
-  [PAGE.TOOL]: { [LANGUAGE.EL]: '/campaign-checks/' },
+  [PAGE.TOOL]: { [LANGUAGE.EL]: '/campaign-checks/', [LANGUAGE.EN]: '/en/campaign-checks/' },
   [PAGE.PRIVACY]: { [LANGUAGE.EL]: '/aporrito/', [LANGUAGE.EN]: '/en/privacy/' },
 }
 

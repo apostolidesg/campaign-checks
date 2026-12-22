@@ -9,6 +9,7 @@ describe('the addresses of the pages', () => {
       { page: PAGE.LANDING, language: LANGUAGE.EL, path: '/' },
       { page: PAGE.LANDING, language: LANGUAGE.EN, path: '/en/' },
       { page: PAGE.TOOL, language: LANGUAGE.EL, path: '/campaign-checks/' },
+      { page: PAGE.TOOL, language: LANGUAGE.EN, path: '/en/campaign-checks/' },
       { page: PAGE.PRIVACY, language: LANGUAGE.EL, path: '/aporrito/' },
       { page: PAGE.PRIVACY, language: LANGUAGE.EN, path: '/en/privacy/' },
     ])
@@ -24,8 +25,9 @@ describe('the addresses of the pages', () => {
     expect(pathOf(PAGE.PRIVACY, LANGUAGE.EN)).toBe('/en/privacy/')
   })
 
-  it('leads to the Greek page while a page has no English one', () => {
-    expect(pathOf(PAGE.TOOL, LANGUAGE.EN)).toBe('/campaign-checks/')
+  it('finds the tool in both languages', () => {
+    expect(pathOf(PAGE.TOOL, LANGUAGE.EL)).toBe('/campaign-checks/')
+    expect(pathOf(PAGE.TOOL, LANGUAGE.EN)).toBe('/en/campaign-checks/')
   })
 
   it('leads to the landing of the language from a page that has no address of its own', () => {

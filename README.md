@@ -57,7 +57,7 @@ The app is the whole site of algiodev.gr. Each address is a page in `app/src/pag
 | Address | Page |
 |---|---|
 | `/` and `/en/` | the landing, Greek and English |
-| `/campaign-checks/` | the tool (Greek only for now) |
+| `/campaign-checks/` and `/en/campaign-checks/` | the tool |
 | `/aporrito/` and `/en/privacy/` | company details and privacy |
 | anything else | "not found", in English under `/en/` |
 

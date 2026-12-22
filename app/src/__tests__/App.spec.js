@@ -59,7 +59,7 @@ describe('the site', () => {
   })
 
   it('gives every page one main heading inside one main area', async () => {
-    for (const address of ['/', '/campaign-checks/', '/aporrito/', '/frontistiria/', '/en/', '/en/privacy/', '/en/kati/']) {
+    for (const address of ['/', '/campaign-checks/', '/aporrito/', '/frontistiria/', '/en/', '/en/campaign-checks/', '/en/privacy/', '/en/kati/']) {
       const page = await siteAt(address)
 
       expect(mainHeadings(page), address).toHaveLength(1)
@@ -80,7 +80,7 @@ describe('the site', () => {
     const page = await siteAt('/en/')
 
     expect(page).toContain('See how your campaigns are doing.')
-    expect(page).toMatch(/<a[^>]*href="\/campaign-checks\/"[^>]*>\s*Start\s*<svg/)
+    expect(page).toMatch(/<a[^>]*href="\/en\/campaign-checks\/"[^>]*>\s*Start\s*<svg/)
     expect(page).toContain('YouTube · Spring')
     expect(page).toContain('An example with made-up campaigns.')
   })

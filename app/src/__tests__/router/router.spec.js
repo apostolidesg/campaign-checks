@@ -37,6 +37,7 @@ describe('the addresses of the site', () => {
   it('gives the English pages their addresses under /en/', () => {
     expect(pageAt('/en/')).toBe('landing en')
     expect(pageAt('/en/privacy/')).toBe('privacy en')
+    expect(pageAt('/en/campaign-checks/')).toBe('tool en')
   })
 
   it('finds a page with or without the last slash', () => {
@@ -44,6 +45,7 @@ describe('the addresses of the site', () => {
     expect(pageAt('/aporrito')).toBe('privacy el')
     expect(pageAt('/en')).toBe('landing en')
     expect(pageAt('/en/privacy')).toBe('privacy en')
+    expect(pageAt('/en/campaign-checks')).toBe('tool en')
   })
 
   it('answers any other address with the not found page, in the language of the address', () => {
@@ -52,13 +54,13 @@ describe('the addresses of the site', () => {
     expect(pageAt('/english/')).toBe('not-found el')
     expect(pageAt('/en/kati/')).toBe('not-found en')
     expect(pageAt('/en/aporrito/')).toBe('not-found en')
-    expect(pageAt('/en/campaign-checks/')).toBe('not-found en')
+    expect(pageAt('/en/campaign-checks/kati/')).toBe('not-found en')
   })
 
   it('loads the code of a page only when the page is asked for', () => {
     const pages = createAppRouter(createMemoryHistory(), createMemoryPage()).getRoutes()
 
-    expect(pages).toHaveLength(7)
+    expect(pages).toHaveLength(8)
     for (const page of pages) expect(page.components.default).toBeTypeOf('function')
   })
 
@@ -119,6 +121,29 @@ describe('the addresses of the site', () => {
     await go(router, '/campaign-checks/#import')
 
     expect(page.titles).toEqual([TEXTS.el.head.landing.title, 'Campaign Checks'])
+    expect(page.timesHeadingTookFocus).toBe(1)
+  })
+})
+
+describe('the tool in two languages', () => {
+  it('leaves the title and the focus to the tool while only the part after the # changes, in English too', async () => {
+    const { page, router } = await siteOpenedAt('/en/campaign-checks/')
+
+    await go(router, '/en/campaign-checks/#tables')
+    await go(router, '/en/campaign-checks/#help')
+
+    expect(page.heads).toEqual([pageHead(PAGE.TOOL, LANGUAGE.EN)])
+    expect(page.timesHeadingTookFocus).toBe(0)
+  })
+
+  it('sets the head again and moves focus to the heading when the language of the tool changes', async () => {
+    const { page, router } = await siteOpenedAt('/campaign-checks/#tables')
+
+    await go(router, '/en/campaign-checks/#tables')
+
+    expect(page.heads).toEqual([pageHead(PAGE.TOOL, LANGUAGE.EL), pageHead(PAGE.TOOL, LANGUAGE.EN)])
+    expect(page.heads[1].language).toBe('en')
+    expect(page.heads[1].robots).toBe('noindex')
     expect(page.timesHeadingTookFocus).toBe(1)
   })
 })

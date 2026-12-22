@@ -1,4 +1,3 @@
-import { DEFAULT_LANGUAGE } from '../constants/languages.js'
 import { ANY_OTHER_PATH, PAGE, PATHS, SEARCHABLE_PAGES } from '../constants/routes.js'
 import { SITE_ORIGIN } from '../constants/site.js'
 
@@ -18,7 +17,7 @@ export function searchableAddresses() {
 
 export function pathOf(page, language) {
   const paths = PATHS[page] ?? PATHS[PAGE.LANDING]
-  return paths[language] ?? paths[DEFAULT_LANGUAGE]
+  return paths[language]
 }
 
 export function absoluteAddress(path) {

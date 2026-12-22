@@ -56,7 +56,8 @@ describe('the texts a page reads', () => {
     expect(greek.pathTo(PAGE.PRIVACY)).toBe('/aporrito/')
     expect(english.pathTo(PAGE.PRIVACY)).toBe('/en/privacy/')
     expect(english.pathTo(PAGE.LANDING)).toBe('/en/')
-    expect(english.pathTo(PAGE.TOOL)).toBe('/campaign-checks/')
+    expect(greek.pathTo(PAGE.TOOL)).toBe('/campaign-checks/')
+    expect(english.pathTo(PAGE.TOOL)).toBe('/en/campaign-checks/')
   })
 
   it('offer the same page in each language', async () => {
@@ -66,6 +67,12 @@ describe('the texts a page reads', () => {
       { code: 'el', short: 'ελ', name: 'Ελληνικά', path: '/aporrito/' },
       { code: 'en', short: 'en', name: 'English', path: '/en/privacy/' },
     ])
+  })
+
+  it('offer the tool in the other language at the same part of it', async () => {
+    const { languages } = await textsAt('/campaign-checks/#tables')
+
+    expect(languages.value.map(({ path }) => path)).toEqual(['/campaign-checks/#tables', '/en/campaign-checks/#tables'])
   })
 
   it('offer the landing of each language from a page that is not found', async () => {

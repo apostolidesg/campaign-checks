@@ -9,7 +9,7 @@ export function useTexts() {
   const language = computed(() => route.meta.language ?? DEFAULT_LANGUAGE)
   const texts = computed(() => TEXTS[language.value])
   const languages = computed(() =>
-    LANGUAGES.map(({ code, short, name }) => ({ code, short, name, path: pathOf(route.meta.page, code) })),
+    LANGUAGES.map(({ code, short, name }) => ({ code, short, name, path: `${pathOf(route.meta.page, code)}${route.hash}` })),
   )
 
   function pathTo(page) {
