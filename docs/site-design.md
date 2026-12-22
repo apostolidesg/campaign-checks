@@ -142,8 +142,8 @@ that applies `_headers`: the tool works, the Excel downloads, and every attempt 
 The first publish replaces the live site at once, so it is done behind a lock.
 
 1. In Netlify, on the site `algiodev-gr`: Deploys, "Lock to stop auto publishing". The live site stays as it is. Netlify's docs: new pushes are still built, each at an address of its own, but not published.
-2. Connect the site to the GitHub repo and set `production` as the production branch. The docs do not say whether connecting builds at once; behind the lock it does not matter.
-3. `git push origin main:production`.
+2. `git push origin main:production`. This makes the branch, so that Netlify can offer it. Nothing is connected yet, so nothing is built.
+3. Connect the site to the GitHub repo and set `production` as the production branch. The docs do not say whether connecting builds at once. If no build starts, "Trigger deploy" starts one.
 4. Open the address of that build and go through `docs/checks-by-hand.md`. Look also at what Netlify's docs leave open: the `noindex` header on `/campaign-checks/`, the security headers on a page the app answers (`/aporrito/`), and that a push to `main` builds nothing.
 5. "Publish deploy" on that build. Unlock when the site is seen to be right.
 
