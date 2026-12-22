@@ -17,6 +17,28 @@ function pageWith(storage, hash = '') {
   return renderToString(createSSRApp(ToolPage).use(createAppRouter(createMemoryHistory(), createMemoryPage())))
 }
 
+async function pageAt(address, storage, hash) {
+  vi.stubGlobal('window', { localStorage: storage, location: { hash } })
+  const router = createAppRouter(createMemoryHistory(), createMemoryPage())
+  await router.push(`${address}${hash}`)
+  await router.isReady()
+  return renderToString(createSSRApp(ToolPage).use(router))
+}
+
+const englishPageWith = (storage, hash) => pageAt('/en/campaign-checks/', storage, hash)
+
+function keptReport() {
+  const storage = createMemoryStorage()
+  saveSession(storage, { fileName: 'report.csv', text: csvText, loadedOn: dayOf(2026, 0, 5), typedBySheet: {}, activeSheetName: '2025' })
+  return storage
+}
+
+const GREEK_LETTER = /[\u0370-\u03ff\u1f00-\u1fff]/
+
+function withoutGreekPill(page) {
+  return page.replace(/<a [^>]*lang="el"[^>]*>[\s\S]*?<\/a>/, '')
+}
+
 afterEach(() => vi.unstubAllGlobals())
 
 describe('the tool page', () => {
@@ -201,5 +223,41 @@ describe('the tool page', () => {
     expect(page).toContain('Παύση είναι από')
     expect(page).toMatch(/<input class="number-input"[^>]*value="10"[^>]*aria-label="Από πόσες μέρες στη σειρά χωρίς κίνηση είναι παύση"/)
     expect(await pageWith(storage, '#help')).toContain('Από 10 μέρες στη σειρά χωρίς κίνηση')
+  })
+
+  it('speaks only English on every page at the English address, with the kept report', async () => {
+    for (const hash of ['#overview', '#tables', '#trial', '#import', '#settings', '#help']) {
+      const page = await englishPageWith(keptReport(), hash)
+
+      expect(withoutGreekPill(page), hash).not.toMatch(GREEK_LETTER)
+    }
+  })
+
+  it('speaks only English before a report is loaded too', async () => {
+    for (const hash of ['#overview', '#import', '#settings']) {
+      const page = await englishPageWith(createMemoryStorage(), hash)
+
+      expect(withoutGreekPill(page), hash).not.toMatch(GREEK_LETTER)
+    }
+  })
+
+  it('names its pages and buttons in English, and keeps the Excel’s column names', async () => {
+    const tables = await englishPageWith(keptReport(), '#tables')
+    const overview = await englishPageWith(keptReport(), '#overview')
+
+    expect(tables).toMatch(/<h1 class="page-title"[^>]*>Tables<\/h1>/)
+    expect(tables).toContain('Download the Excel')
+    expect(tables).toContain('Start date')
+    expect(tables).toContain('Cost% / DAYS %')
+    expect(overview).toMatch(/today \d{1,2} [A-Z][a-z]+ 20\d\d/)
+    expect(overview).toMatch(/Need attention in 20\d\d/)
+  })
+
+  it('offers the other language from inside the tool, on the same page', async () => {
+    const greek = await pageAt('/campaign-checks/', keptReport(), '#tables')
+    const english = await englishPageWith(keptReport(), '#tables')
+
+    expect(greek).toMatch(/<a [^>]*href="\/en\/campaign-checks\/#tables"[^>]*lang="en"/)
+    expect(english).toMatch(/<a [^>]*href="\/campaign-checks\/#tables"[^>]*lang="el"/)
   })
 })

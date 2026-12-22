@@ -6,6 +6,7 @@ import CampaignTable from '../components/CampaignTable.vue'
 import FileButton from '../components/FileButton.vue'
 import HelpPage from '../components/HelpPage.vue'
 import ImportPage from '../components/ImportPage.vue'
+import LanguagePills from '../components/LanguagePills.vue'
 import OverviewPage from '../components/OverviewPage.vue'
 import PageHeader from '../components/PageHeader.vue'
 import PageMessages from '../components/PageMessages.vue'
@@ -141,7 +142,9 @@ function downloadExcel() {
   >
     <SkipLink />
 
-    <AppSidebar :section="shownSection" @go="go" />
+    <AppSidebar :section="shownSection" @go="go">
+      <LanguagePills class="tool-languages" />
+    </AppSidebar>
 
     <main id="main" ref="mainElement" class="page" tabindex="-1">
       <PageMessages

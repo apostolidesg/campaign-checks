@@ -37,6 +37,8 @@ const { texts: t } = useToolTexts()
         </ul>
       </nav>
 
+      <slot />
+
     </div>
   </aside>
 </template>
