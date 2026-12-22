@@ -26,3 +26,23 @@ describe('publishing through Netlify', () => {
     expect(setting('NODE_VERSION')).toBe('24')
   })
 })
+
+describe('the quality gate before a publish', () => {
+  it('runs Lighthouse before the site goes live, so that a low score stops the publish', () => {
+    expect(readRepoFile('netlify.toml')).toContain('package = "@netlify/plugin-lighthouse"')
+    expect(setting('fail_deploy_on_score_thresholds')).toBe('true')
+  })
+
+  it('asks for the scores the design sets', () => {
+    expect(setting('accessibility')).toBe(1)
+    expect(setting('best-practices')).toBe(1)
+    expect(setting('seo')).toBe(1)
+    expect(setting('performance')).toBe(0.9)
+  })
+
+  it('has the plugin among the packages Netlify installs for the build', () => {
+    const packages = JSON.parse(readRepoFile('app/package.json'))
+
+    expect(Object.keys(packages.devDependencies)).toContain('@netlify/plugin-lighthouse')
+  })
+})
