@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { useToolTexts } from '../composables/useToolTexts.js'
 import { formatLongDate } from '../util/format.js'
 
 const props = defineProps({
@@ -7,30 +8,32 @@ const props = defineProps({
   sheetNames: { type: Array, default: () => [] },
 })
 
+const { texts: t, language } = useToolTexts()
+
 const facts = computed(() => {
   if (props.report === null) return []
   const { fileName, period, loadedOn, campaigns } = props.report
   return [
-    { name: 'Αρχείο', value: fileName },
-    { name: 'Περίοδος', value: period || '–' },
-    { name: 'Καμπάνιες', value: String(campaigns.length) },
-    { name: 'Καρτέλες', value: props.sheetNames.join(', ') },
-    { name: 'Φορτώθηκε', value: formatLongDate(loadedOn) },
+    { name: t.value.currentData.file, value: fileName },
+    { name: t.value.currentData.period, value: period || '–' },
+    { name: t.value.currentData.campaigns, value: String(campaigns.length) },
+    { name: t.value.currentData.sheets, value: props.sheetNames.join(', ') },
+    { name: t.value.currentData.loaded, value: formatLongDate(loadedOn, language.value) },
   ]
 })
 </script>
 
 <template>
   <section class="card current-data" aria-labelledby="current-data-title">
-    <h2 id="current-data-title" class="card-title">Τρέχοντα δεδομένα</h2>
+    <h2 id="current-data-title" class="card-title">{{ t.currentData.title }}</h2>
     <dl v-if="report" class="facts">
       <div v-for="fact in facts" :key="fact.name" class="fact">
         <dt class="fact-name">{{ fact.name }}</dt>
         <dd class="fact-value">{{ fact.value }}</dd>
       </div>
     </dl>
-    <p v-else class="empty">Δεν έχει φορτωθεί report ακόμα.</p>
-    <p v-if="report" class="kept">Μένουν μόνο σε αυτόν τον browser.</p>
+    <p v-else class="empty">{{ t.currentData.empty }}</p>
+    <p v-if="report" class="kept">{{ t.currentData.kept }}</p>
   </section>
 </template>
 

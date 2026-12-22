@@ -1,10 +1,12 @@
 <script setup>
 import { computed, ref, useTemplateRef } from 'vue'
 import { useScrollEdges } from '../composables/useScrollEdges.js'
+import { useToolTexts } from '../composables/useToolTexts.js'
 import { COLUMN_GROUPS, COLUMNS, KPI_KEY, PLAN_KEY, SHARED_WHEN_SAME_KEYS } from '../constants/columns.js'
 import { TONE } from '../constants/tones.js'
 import { cellTone } from '../model/cellTone.js'
 import { tableLayout } from '../model/tableLayout.js'
+import { fillText } from '../util/fillText.js'
 import { formatCell } from '../util/format.js'
 import CheckMark from './CheckMark.vue'
 import KpiCell from './KpiCell.vue'
@@ -17,6 +19,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['typed', 'add-kpi', 'hide-kpi'])
 
+const { texts: t } = useToolTexts()
 const wrongText = ref('')
 const frame = useTemplateRef('frame')
 const { hasMoreLeft, hasMoreRight, measure } = useScrollEdges(frame)
@@ -24,7 +27,7 @@ const { hasMoreLeft, hasMoreRight, measure } = useScrollEdges(frame)
 const layout = computed(() =>
   tableLayout(props.rows, {
     columns: COLUMNS,
-    groups: COLUMN_GROUPS,
+    groups: COLUMN_GROUPS.map((group) => ({ ...group, label: t.value.table.groups[group.key] })),
     sharedKeys: SHARED_WHEN_SAME_KEYS,
     stickyKey: PLAN_KEY,
   }),
@@ -146,7 +149,7 @@ const bodyRows = computed(() =>
                     {{ cell.text }}
                   </span>
                   <template v-else>{{ cell.text }}</template>
-                  <span v-if="cell.isWarning" class="visually-hidden">Απέχει πολύ από το Days %</span>
+                  <span v-if="cell.isWarning" class="visually-hidden">{{ t.table.farFromDays }}</span>
                 </td>
               </template>
             </tr>
@@ -156,7 +159,7 @@ const bodyRows = computed(() =>
     </div>
   </div>
   <p v-if="wrongText" class="table-error" role="alert">
-    Το «{{ wrongText }}» δεν είναι αριθμός. Γράψε το σαν 5500 ή 5.500,50.
+    {{ fillText(t.table.notANumber, { text: wrongText }) }}
   </p>
 </template>
 

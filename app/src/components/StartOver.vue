@@ -1,5 +1,7 @@
 <script setup>
 import { useTemplateRef } from 'vue'
+import { useToolTexts } from '../composables/useToolTexts.js'
+import { fillText } from '../util/fillText.js'
 import ActionButton from './ActionButton.vue'
 
 defineProps({
@@ -8,6 +10,7 @@ defineProps({
 })
 const emit = defineEmits(['confirm', 'download'])
 
+const { texts: t } = useToolTexts()
 const dialog = useTemplateRef('dialog')
 const opener = useTemplateRef('opener')
 
@@ -27,18 +30,17 @@ function confirm() {
 </script>
 
 <template>
-  <ActionButton ref="opener" label="Ξεκίνα από την αρχή" is-danger @click="ask" />
+  <ActionButton ref="opener" :label="t.startOver.button" is-danger @click="ask" />
 
   <dialog ref="dialog" class="erase-dialog" aria-labelledby="erase-title" @cancel.prevent="close">
-    <h2 id="erase-title" class="erase-title">Να σβηστούν όλα τα δεδομένα αυτού του browser;</h2>
+    <h2 id="erase-title" class="erase-title">{{ t.startOver.title }}</h2>
     <p>
-      Σβήνεται το report «{{ fileName }}»<template v-if="period">, περίοδος {{ period }}</template>, και κάθε budget,
-      στόχος και KPI που έγραψες. Δεν αναιρείται.
+      {{ fillText(t.startOver.report, { fileName }) }}<template v-if="period">{{ fillText(t.startOver.period, { period }) }}</template>{{ t.startOver.rest }}
     </p>
-    <button type="button" class="erase-download" @click="emit('download')">Κατέβασε πρώτα το Excel</button>
+    <button type="button" class="erase-download" @click="emit('download')">{{ t.startOver.download }}</button>
     <div class="erase-actions">
-      <ActionButton label="Κράτα τα δεδομένα" autofocus @click="close" />
-      <ActionButton label="Σβήσε τα όλα" is-danger @click="confirm" />
+      <ActionButton :label="t.startOver.keep" autofocus @click="close" />
+      <ActionButton :label="t.startOver.erase" is-danger @click="confirm" />
     </div>
   </dialog>
 </template>

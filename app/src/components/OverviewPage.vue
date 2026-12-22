@@ -1,4 +1,5 @@
 <script setup>
+import { useToolTexts } from '../composables/useToolTexts.js'
 import { SECTION } from '../constants/sections.js'
 import AttentionList from './AttentionList.vue'
 import CurrentData from './CurrentData.vue'
@@ -13,22 +14,24 @@ defineProps({
   meta: { type: String, default: '' },
 })
 const emit = defineEmits(['go', 'open-tables'])
+
+const { texts: t } = useToolTexts()
 </script>
 
 <template>
   <div class="overview">
-    <PageHeader title="Επισκόπηση" description="Πού βρίσκονται οι καμπάνιες σήμερα, με μια ματιά." :meta="meta" />
+    <PageHeader :title="t.overview.title" :description="t.overview.description" :meta="meta" />
 
     <div class="overview-grid">
       <div class="overview-main">
         <section v-if="report === null" class="card empty" aria-labelledby="empty-title">
           <p v-if="wasCleared" class="cleared" role="status">
-            Σβήστηκαν το report και όσα είχες γράψει, από αυτόν τον browser.
+            {{ t.overview.cleared }}
           </p>
-          <h2 id="empty-title" class="empty-title">Δεν έχει φορτωθεί report ακόμα</h2>
-          <p class="empty-text">Φόρτωσε το Campaign report του Google Ads για να δεις πού βρίσκεται κάθε καμπάνια.</p>
+          <h2 id="empty-title" class="empty-title">{{ t.overview.emptyTitle }}</h2>
+          <p class="empty-text">{{ t.overview.emptyText }}</p>
           <a :href="`#${SECTION.IMPORT}`" class="empty-action" @click.prevent="emit('go', SECTION.IMPORT)">
-            Φόρτωση report
+            {{ t.overview.emptyAction }}
           </a>
         </section>
         <AttentionList v-else-if="attention" :attention="attention" :year="year" @open-tables="emit('open-tables', year)" />

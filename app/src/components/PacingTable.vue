@@ -1,7 +1,8 @@
 <script setup>
 import { computed, reactive } from 'vue'
-import { PACE_RULE, RESULT_RULE } from '../constants/pacing.js'
+import { useToolTexts } from '../composables/useToolTexts.js'
 import { campaignGroups } from '../model/pacing.js'
+import { fillText } from '../util/fillText.js'
 import { formatCell } from '../util/format.js'
 import CheckMark from './CheckMark.vue'
 import NumberInput from './NumberInput.vue'
@@ -15,6 +16,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['typed', 'add-kpi', 'hide-kpi'])
 
+const { texts: t } = useToolTexts()
 const closed = reactive(new Set())
 
 const groups = computed(() =>
@@ -23,7 +25,7 @@ const groups = computed(() =>
     rowIds: group.kpis.map((kpi, kpiIndex) => `${props.panelId}-campaign-${index}-kpi-${kpiIndex}`),
     isOpen: !closed.has(group.campaign),
     period: [formatCell(group.start, 'date'), formatCell(group.end, 'date')].filter(Boolean).join(' – '),
-    daysText: typeof group.daysLeft === 'number' && group.daysLeft > 0 ? `${group.daysLeft} μέρες ακόμα` : group.status,
+    daysText: typeof group.daysLeft === 'number' && group.daysLeft > 0 ? fillText(t.value.pacing.daysLeft, { days: group.daysLeft }) : group.status,
   })),
 )
 
@@ -51,10 +53,10 @@ function addChosen(event, campaign) {
     <div class="pacing-toolbar">
       <p class="pacing-legend">
         <span class="legend-mark" aria-hidden="true"></span>
-        Η κάθετη γραμμή στις μπάρες δείχνει πού θα έπρεπε να είναι, με βάση τις μέρες που πέρασαν.
+        {{ t.pacing.legend }}
       </p>
       <button type="button" class="quiet-button" @click="toggleAll">
-        {{ isAllOpen ? 'Κλείσε όλες τις καμπάνιες' : 'Άνοιξε όλες τις καμπάνιες' }}
+        {{ isAllOpen ? t.pacing.closeAll : t.pacing.openAll }}
       </button>
     </div>
 
@@ -62,13 +64,13 @@ function addChosen(event, campaign) {
       <table class="pacing-table">
         <thead>
           <tr>
-            <th scope="col" class="head head--name">Καμπάνια / KPI</th>
-            <th scope="col" class="head">Περίοδος</th>
-            <th scope="col" class="head">Σύνολο</th>
-            <th scope="col" class="head">Μέχρι σήμερα</th>
-            <th scope="col" class="head head--progress">Πρόοδος</th>
-            <th scope="col" class="head">Υπόλοιπο</th>
-            <th scope="col" class="head">Κατάσταση</th>
+            <th scope="col" class="head head--name">{{ t.pacing.heads.name }}</th>
+            <th scope="col" class="head">{{ t.pacing.heads.period }}</th>
+            <th scope="col" class="head">{{ t.pacing.heads.total }}</th>
+            <th scope="col" class="head">{{ t.pacing.heads.toDate }}</th>
+            <th scope="col" class="head head--progress">{{ t.pacing.heads.progress }}</th>
+            <th scope="col" class="head">{{ t.pacing.heads.left }}</th>
+            <th scope="col" class="head">{{ t.pacing.heads.status }}</th>
           </tr>
         </thead>
         <tbody v-for="group in groups" :key="group.campaign" class="campaign">
@@ -91,7 +93,7 @@ function addChosen(event, campaign) {
                 <select
                   v-if="group.kpisToAdd.length"
                   class="add-kpi"
-                  :aria-label="`Πρόσθεσε KPI στην ${group.plan}`"
+                  :aria-label="fillText(t.pacing.addKpi, { plan: group.plan })"
                   @change="addChosen($event, group.campaign)"
                 >
                   <option value="">+ KPI</option>
@@ -101,27 +103,27 @@ function addChosen(event, campaign) {
             </th>
             <td class="cell">
               <span class="period">{{ group.period }}</span>
-              <PacingBar :value="group.daysPercent" label="Μέρες" />
+              <PacingBar :value="group.daysPercent" :label="t.pacing.days" />
               <span class="period-note">{{ group.daysText }}</span>
             </td>
             <td class="cell">
               <NumberInput
                 :value="group.totalCost"
                 kind="money"
-                placeholder="γράψε budget"
+                :placeholder="t.pacing.budgetPlaceholder"
                 :label="`Total Cost, ${group.plan}`"
                 @change="emit('typed', { campaign: group.campaign, kpi: group.kpis[0].kpi, key: 'totalCost', value: $event })"
               />
             </td>
             <td class="cell cell--number">{{ formatCell(group.costUtd, 'money') }}</td>
             <td class="cell">
-              <PacingBar :value="group.costPercent" :expected="group.daysPercent" :is-off="group.isCostOff" label="Κόστος" />
+              <PacingBar :value="group.costPercent" :expected="group.daysPercent" :is-off="group.isCostOff" :label="t.pacing.cost" />
             </td>
             <td class="cell cell--number" :class="{ 'cell--negative': group.budgetLeft < 0 }">
               {{ formatCell(group.budgetLeft, 'money') }}
-              <span v-if="group.dailyLeftSpend !== null" class="per-day">{{ formatCell(group.dailyLeftSpend, 'money') }} / μέρα</span>
+              <span v-if="group.dailyLeftSpend !== null" class="per-day">{{ fillText(t.pacing.perDay, { amount: formatCell(group.dailyLeftSpend, 'money') }) }}</span>
             </td>
-            <td class="cell"><StatusLozenge :status="group.pace" :rule="PACE_RULE" /></td>
+            <td class="cell"><StatusLozenge :status="group.pace" :rule="t.pacing.paceRule" /></td>
           </tr>
 
           <template v-if="group.isOpen">
@@ -132,8 +134,8 @@ function addChosen(event, campaign) {
                   v-if="kpi.canHide"
                   type="button"
                   class="icon-button"
-                  :aria-label="`Κρύψε το ${kpi.kpi} της ${group.plan}`"
-                  :title="`Κρύψε το ${kpi.kpi}`"
+                  :aria-label="fillText(t.pacing.hideKpi, { kpi: kpi.kpi, plan: group.plan })"
+                  :title="fillText(t.pacing.hideKpiShort, { kpi: kpi.kpi })"
                   @click="emit('hide-kpi', { campaign: group.campaign, kpi: kpi.kpi })"
                 >
                   <CheckMark :is-passed="false" />
@@ -144,7 +146,7 @@ function addChosen(event, campaign) {
                 <NumberInput
                   :value="kpi.totalTarget"
                   kind="whole"
-                  :placeholder="`στόχος σε ${kpi.kpi.toLowerCase()}`"
+                  :placeholder="fillText(t.pacing.targetPlaceholder, { kpi: kpi.kpi.toLowerCase() })"
                   :label="`Total Target, ${group.plan}, ${kpi.kpi}`"
                   @change="emit('typed', { campaign: group.campaign, kpi: kpi.kpi, key: 'totalTarget', value: $event })"
                 />
@@ -154,7 +156,7 @@ function addChosen(event, campaign) {
                 <PacingBar :value="kpi.targetPercent" :expected="group.daysPercent" :is-off="kpi.isTargetOff" :label="kpi.kpi" />
               </td>
               <td class="cell"></td>
-              <td class="cell"><StatusLozenge :status="kpi.result" :rule="RESULT_RULE" /></td>
+              <td class="cell"><StatusLozenge :status="kpi.result" :rule="t.pacing.resultRule" /></td>
             </tr>
           </template>
         </tbody>

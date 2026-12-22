@@ -1,22 +1,24 @@
 <script setup>
+import { useToolTexts } from '../composables/useToolTexts.js'
 defineProps({
   rejection: { type: String, default: '' },
   loaded: { type: String, default: '' },
   isStorageFull: { type: Boolean, default: false },
 })
 const emit = defineEmits(['dismiss'])
+
+const { texts: t } = useToolTexts()
 </script>
 
 <template>
   <div v-if="rejection || loaded || isStorageFull" class="page-messages">
     <p v-if="isStorageFull" class="message message--wrong" role="alert">
-      Η μνήμη του browser γέμισε και οι τελευταίες αλλαγές δεν κρατήθηκαν. Μένουν μέχρι να κλείσεις ή να ανανεώσεις τη
-      σελίδα. Κατέβασε το Excel για να μη χαθούν.
+      {{ t.messages.storageFull }}
     </p>
     <p v-if="rejection" class="message message--wrong" role="alert">{{ rejection }}</p>
     <div v-else-if="loaded" class="message message--done" role="status">
       <p>{{ loaded }}</p>
-      <button type="button" class="message-close" aria-label="Κλείσε το μήνυμα" @click="emit('dismiss')">×</button>
+      <button type="button" class="message-close" :aria-label="t.messages.close" @click="emit('dismiss')">×</button>
     </div>
   </div>
 </template>

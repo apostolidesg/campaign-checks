@@ -1,4 +1,5 @@
 <script setup>
+import { useToolTexts } from '../composables/useToolTexts.js'
 import PageHeader from './PageHeader.vue'
 import PauseSetting from './PauseSetting.vue'
 import StartOver from './StartOver.vue'
@@ -10,37 +11,37 @@ defineProps({
   pauseDays: { type: Number, required: true },
 })
 const emit = defineEmits(['pause', 'clear', 'download'])
+
+const { texts: t } = useToolTexts()
 </script>
 
 <template>
   <div class="settings">
-    <PageHeader title="Ρυθμίσεις" description="Πώς μετράει η σελίδα και τι κρατάει." />
+    <PageHeader :title="t.settings.title" :description="t.settings.description" />
 
     <section class="card" aria-labelledby="pause-title">
-      <h2 id="pause-title" class="card-title">Παύσεις</h2>
+      <h2 id="pause-title" class="card-title">{{ t.settings.pauseTitle }}</h2>
       <PauseSetting :days="pauseDays" @change="emit('pause', $event)" />
-      <p class="card-note">Ισχύει για report ανά μέρα.</p>
+      <p class="card-note">{{ t.settings.pauseNote }}</p>
     </section>
 
     <section class="card" aria-labelledby="storage-title">
-      <h2 id="storage-title" class="card-title">Πού κρατιούνται τα δεδομένα</h2>
+      <h2 id="storage-title" class="card-title">{{ t.settings.storageTitle }}</h2>
       <p v-if="isKept || report === null" class="card-text">
-        Το report και όσα γράφεις μένουν μόνο σε αυτόν τον browser, σε αυτόν τον υπολογιστή. Δεν πάνε σε κανέναν server
-        και δεν τα βλέπει άλλος. Αν καθαρίσεις τα δεδομένα του browser, χάνονται· το Excel είναι το αντίγραφό σου.
+        {{ t.settings.kept }}
       </p>
       <p v-else-if="isStorageFull" class="card-text card-text--wrong">
-        Η μνήμη του browser γέμισε, οπότε οι τελευταίες αλλαγές δεν κρατήθηκαν. Κατέβασε το Excel πριν κλείσεις τη σελίδα.
+        {{ t.settings.full }}
       </p>
       <p v-else class="card-text card-text--wrong">
-        Αυτός ο browser δεν αφήνει τη σελίδα να κρατήσει τίποτα: αν την κλείσεις ή την ανανεώσεις, το report και όσα
-        έγραψες χάνονται. Κατέβασε το Excel πριν φύγεις.
+        {{ t.settings.refused }}
       </p>
     </section>
 
     <section class="card danger-zone" aria-labelledby="danger-title">
-      <h2 id="danger-title" class="card-title">Διαγραφή δεδομένων</h2>
+      <h2 id="danger-title" class="card-title">{{ t.settings.dangerTitle }}</h2>
       <template v-if="report">
-        <p class="card-text">Σβήνει το report και ό,τι έγραψες, για να ξεκινήσεις με καινούργιο.</p>
+        <p class="card-text">{{ t.settings.dangerText }}</p>
         <div class="danger-action">
           <StartOver
             :file-name="report.fileName"
@@ -50,7 +51,7 @@ const emit = defineEmits(['pause', 'clear', 'download'])
           />
         </div>
       </template>
-      <p v-else class="card-text">Δεν υπάρχει τίποτα για σβήσιμο.</p>
+      <p v-else class="card-text">{{ t.settings.nothing }}</p>
     </section>
   </div>
 </template>

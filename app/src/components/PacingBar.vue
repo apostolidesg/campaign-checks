@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from 'vue'
 import { FULL_SHARE, PERCENT_SCALE } from '../constants/pacing.js'
+import { useToolTexts } from '../composables/useToolTexts.js'
+import { fillText } from '../util/fillText.js'
 import { formatCell } from '../util/format.js'
 
 const props = defineProps({
@@ -9,6 +11,8 @@ const props = defineProps({
   isOff: { type: Boolean, default: false },
   label: { type: String, required: true },
 })
+
+const { texts: t } = useToolTexts()
 
 const asPercent = (fraction) => `${Math.round(Math.min(Math.max(fraction, 0), FULL_SHARE) * PERCENT_SCALE)}%`
 
@@ -19,7 +23,7 @@ const geometry = computed(() => ({
 
 const spoken = computed(() => {
   const reached = formatCell(props.value, 'percent')
-  const expected = props.expected === null ? '' : `, αναμενόμενο ${formatCell(props.expected, 'percent')}`
+  const expected = props.expected === null ? '' : fillText(t.value.pacing.expected, { percent: formatCell(props.expected, 'percent') })
   return `${props.label} ${reached}${expected}`
 })
 </script>

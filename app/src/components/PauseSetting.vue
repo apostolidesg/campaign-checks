@@ -1,7 +1,9 @@
 <script setup>
 import { ref } from 'vue'
+import { useToolTexts } from '../composables/useToolTexts.js'
 import { FEWEST_DAYS_IN_A_PAUSE } from '../constants/settings.js'
 import { isPauseLength } from '../model/settings.js'
+import { fillText } from '../util/fillText.js'
 import NumberInput from './NumberInput.vue'
 
 defineProps({
@@ -9,6 +11,7 @@ defineProps({
 })
 const emit = defineEmits(['change'])
 
+const { texts: t } = useToolTexts()
 const isRefused = ref(false)
 
 function refuseWhenUnreadable(unreadableText) {
@@ -24,18 +27,18 @@ function change(typedDays) {
 <template>
   <div class="pause-setting">
     <p class="pause-rule">
-      Παύση είναι από
+      {{ t.pause.before }}
       <NumberInput
         :value="days"
         kind="whole"
-        label="Από πόσες μέρες στη σειρά χωρίς κίνηση είναι παύση"
+        :label="t.pause.label"
         @change="change"
         @wrong="refuseWhenUnreadable"
       />
-      μέρες στη σειρά χωρίς κίνηση και πάνω. Λιγότερες μετράνε σαν μέρες που η καμπάνια έτρεχε.
+      {{ t.pause.after }}
     </p>
     <p v-if="isRefused" class="pause-refused" role="alert">
-      Γράψε ακέραιο αριθμό, από {{ FEWEST_DAYS_IN_A_PAUSE }} και πάνω. Έμεινε ο προηγούμενος.
+      {{ fillText(t.pause.refused, { fewest: FEWEST_DAYS_IN_A_PAUSE }) }}
     </p>
   </div>
 </template>

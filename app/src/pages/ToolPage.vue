@@ -15,11 +15,13 @@ import SheetTabs from '../components/SheetTabs.vue'
 import SiteFooter from '../components/SiteFooter.vue'
 import SkipLink from '../components/SkipLink.vue'
 import { useDocumentTitle } from '../composables/useDocumentTitle.js'
+import { useTexts } from '../composables/useTexts.js'
+import { provideToolTexts } from '../composables/useToolTexts.js'
 import { useSection } from '../composables/useSection.js'
 import { useWorkspace } from '../composables/useWorkspace.js'
 import { attentionOf } from '../model/attention.js'
 import { loadedText, problemOf, rejectionText } from '../model/loadMessages.js'
-import { NAV_ITEMS, SECTION, SHEET_DESCRIPTIONS, SHEET_SECTIONS } from '../constants/sections.js'
+import { SECTION, SHEET_SECTIONS } from '../constants/sections.js'
 import { META_SEPARATOR } from '../constants/sheet.js'
 import { PANEL_ID } from '../constants/tabs.js'
 import { XLSX_MIME_TYPE } from '../constants/xlsx.js'
@@ -27,11 +29,15 @@ import { buildWorkbook, exportFileName } from '../model/workbook.js'
 import { browserStorage } from '../util/browserStorage.js'
 import { todayAsDay } from '../util/days.js'
 import { downloadFile } from '../util/download.js'
+import { fillText } from '../util/fillText.js'
 import { formatLongDate } from '../util/format.js'
 import { sheetTabId } from '../util/sheetTabId.js'
 import { writeXlsx } from '../util/xlsx.js'
 
 const today = todayAsDay()
+const { language, texts } = useTexts()
+provideToolTexts(language)
+const t = computed(() => texts.value.tool)
 const isDraggingOver = ref(false)
 const wasCleared = ref(false)
 const loadProblem = ref(null)
@@ -59,7 +65,7 @@ const { section, go } = useSection(SECTION.OVERVIEW)
 const shownSection = computed(() =>
   SHEET_SECTIONS.includes(section.value) && report.value === null ? SECTION.OVERVIEW : section.value,
 )
-const pageName = computed(() => NAV_ITEMS.find((item) => item.key === shownSection.value)?.label ?? '')
+const pageName = computed(() => t.value.nav[shownSection.value] ?? '')
 const mainElement = ref(null)
 
 useDocumentTitle(pageName)
@@ -71,7 +77,8 @@ watch(shownSection, async () => {
 
 const overviewSheet = computed(() => computedSheets.value.at(-1) ?? null)
 const attention = computed(() => (overviewSheet.value === null ? null : attentionOf(overviewSheet.value.rows)))
-const overviewMeta = computed(() => (report.value === null ? '' : `σήμερα ${formatLongDate(today)}`))
+const todayText = computed(() => fillText(t.value.sheets.today, { date: formatLongDate(today, language.value) }))
+const overviewMeta = computed(() => (report.value === null ? '' : todayText.value))
 
 function openTables(sheetName) {
   activeSheetName.value = sheetName
@@ -81,13 +88,13 @@ function openTables(sheetName) {
 const activeTabId = computed(() => sheetTabId(PANEL_ID, sheetNames.value.indexOf(activeSheetName.value)))
 
 const reportMeta = computed(() =>
-  [report.value.fileName, `περίοδος ${report.value.period}`, `σήμερα ${formatLongDate(today)}`].join(META_SEPARATOR),
+  [report.value.fileName, fillText(t.value.sheets.period, { period: report.value.period }), todayText.value].join(META_SEPARATOR),
 )
 
 const rejection = computed(() =>
-  rejectedFileName.value === '' ? '' : rejectionText(loadProblem.value, rejectedFileName.value, report.value !== null),
+  rejectedFileName.value === '' ? '' : rejectionText(loadProblem.value, rejectedFileName.value, report.value !== null, t.value.load),
 )
-const loadedMessage = computed(() => (lastLoad.value === null ? '' : loadedText(lastLoad.value)))
+const loadedMessage = computed(() => (lastLoad.value === null ? '' : loadedText(lastLoad.value, t.value.load)))
 
 async function loadFile(file) {
   const isReplace = report.value !== null
@@ -181,10 +188,10 @@ function downloadExcel() {
       <HelpPage v-else-if="shownSection === SECTION.HELP" :pause-days="settings.shortestPauseInDays" />
 
       <template v-else>
-        <PageHeader :title="pageName" :description="SHEET_DESCRIPTIONS[shownSection]" :meta="reportMeta">
+        <PageHeader :title="pageName" :description="t.sheets[shownSection]" :meta="reportMeta">
           <template #actions>
-            <FileButton label="Φόρτωσε άλλο report" @file="loadFile" />
-            <ActionButton label="Κατέβασε το Excel" is-primary @click="downloadExcel" />
+            <FileButton :label="t.sheets.otherReport" @file="loadFile" />
+            <ActionButton :label="t.sheets.download" is-primary @click="downloadExcel" />
           </template>
         </PageHeader>
 
@@ -217,9 +224,9 @@ function downloadExcel() {
         <p class="note">
           <template v-if="shownSection === SECTION.TABLES">
             <span class="note-swatch" aria-hidden="true"></span>
-            Πορτοκαλί κελί: το ποσοστό είναι κάτω από το μισό ή πάνω από το διπλάσιο του Days %.
+            {{ t.sheets.orangeNote }}
           </template>
-          <a :href="`#${SECTION.HELP}`" class="note-link" @click.prevent="go(SECTION.HELP)">Πώς δουλεύει</a>
+          <a :href="`#${SECTION.HELP}`" class="note-link" @click.prevent="go(SECTION.HELP)">{{ t.sheets.helpLink }}</a>
         </p>
       </template>
     </main>

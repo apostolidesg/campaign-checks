@@ -1,4 +1,5 @@
 <script setup>
+import { useToolTexts } from '../composables/useToolTexts.js'
 import { NAV_GROUPS, SECTION } from '../constants/sections.js'
 import { TOOL_NAME } from '../constants/sheet.js'
 import NavIcon from './NavIcon.vue'
@@ -7,6 +8,8 @@ defineProps({
   section: { type: String, required: true },
 })
 const emit = defineEmits(['go'])
+
+const { texts: t } = useToolTexts()
 </script>
 
 <template>
@@ -17,7 +20,7 @@ const emit = defineEmits(['go'])
         <span class="brand-name">{{ TOOL_NAME }}</span>
       </a>
 
-      <nav class="nav" aria-label="Ενότητες">
+      <nav class="nav" :aria-label="t.nav.label">
         <ul v-for="(items, index) in NAV_GROUPS" :key="index" class="nav-list" :class="{ 'nav-list--utility': index > 0 }">
           <li v-for="item in items" :key="item.key">
             <a
@@ -28,7 +31,7 @@ const emit = defineEmits(['go'])
               @click.prevent="emit('go', item.key)"
             >
               <NavIcon :name="item.icon" />
-              {{ item.label }}
+              {{ t.nav[item.key] }}
             </a>
           </li>
         </ul>

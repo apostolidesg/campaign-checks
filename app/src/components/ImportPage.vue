@@ -1,8 +1,9 @@
 <script setup>
 import { computed } from 'vue'
 import { PREVIEW_ROW_COUNT } from '../constants/googleAds.js'
-import { ACCEPTED_FORMAT_TEXT } from '../constants/load.js'
+import { useToolTexts } from '../composables/useToolTexts.js'
 import { reportPreview } from '../model/reportPreview.js'
+import { fillText } from '../util/fillText.js'
 import CurrentData from './CurrentData.vue'
 import FileButton from './FileButton.vue'
 import PageHeader from './PageHeader.vue'
@@ -16,6 +17,8 @@ const props = defineProps({
 })
 const emit = defineEmits(['file', 'show-campaigns'])
 
+const { texts: t } = useToolTexts()
+
 const preview = computed(() => (props.report === null ? null : reportPreview(props.report.text, PREVIEW_ROW_COUNT)))
 </script>
 
@@ -23,37 +26,35 @@ const preview = computed(() => (props.report === null ? null : reportPreview(pro
   <div class="page-grid">
     <div class="page-main">
       <PageHeader
-        title="Φόρτωση report"
-        description="Δώσε το Campaign report του Google Ads και δες πού βρίσκεται κάθε καμπάνια σε μέρες, στόχο και κόστος."
+        :title="t.import.title"
+        :description="t.import.description"
       />
 
       <section class="card" aria-labelledby="file-title">
-        <h2 id="file-title" class="card-title">Αρχείο</h2>
+        <h2 id="file-title" class="card-title">{{ t.import.fileTitle }}</h2>
         <div class="drop-area" :class="{ 'drop-area--over': isDraggingOver }">
-          <p class="drop-text">Σύρε εδώ το αρχείο .csv</p>
-          <p class="drop-format">{{ ACCEPTED_FORMAT_TEXT }}</p>
-          <FileButton :label="report ? 'Διάλεξε άλλο αρχείο' : 'Διάλεξε αρχείο'" is-primary @file="emit('file', $event)" />
+          <p class="drop-text">{{ t.import.drop }}</p>
+          <p class="drop-format">{{ t.import.accepted }}</p>
+          <FileButton :label="report ? t.import.chooseOther : t.import.choose" is-primary @file="emit('file', $event)" />
         </div>
 
         <p v-if="report && isKept" class="notice notice--kept">
-          Το report και όσα γράφεις κρατιούνται σε αυτόν τον browser, και μένουν μετά από ανανέωση. Αν φορτώσεις νεότερο
-          report, τα σύνολα που έγραψες μένουν.
+          {{ t.import.kept }}
         </p>
         <p v-else-if="report && isStorageFull" class="notice notice--wrong">
-          Η μνήμη του browser γέμισε, οπότε οι τελευταίες αλλαγές δεν κρατήθηκαν. Κατέβασε το Excel πριν κλείσεις τη σελίδα.
+          {{ t.import.full }}
         </p>
         <p v-else-if="report" class="notice notice--wrong">
-          Αυτός ο browser δεν αφήνει τη σελίδα να κρατήσει τίποτα: αν την κλείσεις ή την ανανεώσεις, το report και όσα
-          έγραψες χάνονται.
+          {{ t.import.refused }}
         </p>
       </section>
 
       <section v-if="preview" class="card" aria-labelledby="preview-title">
         <div class="card-head">
-          <h2 id="preview-title" class="card-title">Οι πρώτες γραμμές του αρχείου</h2>
-          <button type="button" class="link-button" @click="emit('show-campaigns')">Δες τις καμπάνιες</button>
+          <h2 id="preview-title" class="card-title">{{ t.import.previewTitle }}</h2>
+          <button type="button" class="link-button" @click="emit('show-campaigns')">{{ t.import.showCampaigns }}</button>
         </div>
-        <p class="card-note">{{ preview.rowCount }} γραμμές. Αν δεν είναι αυτό που περίμενες, διάλεξε άλλο αρχείο.</p>
+        <p class="card-note">{{ fillText(t.import.previewNote, { count: preview.rowCount }) }}</p>
         <div class="preview-frame" tabindex="0" role="region" aria-labelledby="preview-title">
           <table class="preview">
             <thead>
@@ -71,17 +72,12 @@ const preview = computed(() => (props.report === null ? null : reportPreview(pro
       </section>
 
       <section class="card" aria-labelledby="steps-title">
-        <h2 id="steps-title" class="card-title">Πώς κατεβάζεις το report</h2>
+        <h2 id="steps-title" class="card-title">{{ t.import.stepsTitle }}</h2>
         <ol class="steps">
-          <li>Στο Google Ads άνοιξε τα Campaigns.</li>
-          <li>Διάλεξε για περίοδο τη χρονιά που θέλεις, για παράδειγμα από 1 Ιανουαρίου ως σήμερα.</li>
-          <li>Πάτα το Download του πίνακα και μετά More options.</li>
-          <li>Στα Segments βάλε το Day.</li>
-          <li>Διάλεξε .csv και πάτα Download.</li>
+          <li v-for="(step, key) in t.import.steps" :key="key">{{ step }}</li>
         </ol>
         <p class="card-note">
-          Έτσι η σελίδα βρίσκει μόνη της ποια μέρα ξεκίνησε και ποια σταμάτησε κάθε καμπάνια. Δουλεύουν ακόμα το report με
-          Segment Month, με ακρίβεια μήνα, και το All time με Segment Year, που βάζει κάθε καμπάνια από 1/1 ως 31/12.
+          {{ t.import.stepsNote }}
         </p>
       </section>
     </div>

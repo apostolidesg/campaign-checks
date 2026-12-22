@@ -1,9 +1,9 @@
 export const REASON = {
-  OVER_BUDGET: { key: 'over-budget', label: 'Πέρασε το budget', isMissing: false },
-  BEHIND: { key: 'behind', label: 'Πίσω από το κόστος', isMissing: false },
-  SLOW: { key: 'slow', label: 'Ξοδεύει αργά', isMissing: false },
-  NO_BUDGET: { key: 'no-budget', label: 'Χωρίς budget', isMissing: true },
-  NO_TARGET: { key: 'no-target', label: 'Χωρίς στόχο', isMissing: true },
+  OVER_BUDGET: { key: 'over-budget', text: 'overBudget', isMissing: false },
+  BEHIND: { key: 'behind', text: 'behind', isMissing: false },
+  SLOW: { key: 'slow', text: 'slow', isMissing: false },
+  NO_BUDGET: { key: 'no-budget', text: 'noBudget', isMissing: true },
+  NO_TARGET: { key: 'no-target', text: 'noTarget', isMissing: true },
 }
 
 export const REASON_ORDER = [REASON.OVER_BUDGET, REASON.BEHIND, REASON.SLOW, REASON.NO_BUDGET, REASON.NO_TARGET]

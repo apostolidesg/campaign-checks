@@ -1,9 +1,10 @@
-import { LOCALE, MONTHS, TWO_DIGIT_YEAR } from '../constants/format.js'
+import { DEFAULT_LANGUAGE } from '../constants/languages.js'
+import { DATE_LOCALE, LOCALE, MONTHS, TWO_DIGIT_YEAR } from '../constants/format.js'
 
 const wholeFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0, useGrouping: 'always' })
 const moneyFormat = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'EUR', useGrouping: 'always' })
 const percentFormat = new Intl.NumberFormat(LOCALE, { style: 'percent', maximumFractionDigits: 0 })
-const longDateFormat = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const LONG_DATE = { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }
 
 function formatDate(day) {
   const date = new Date(day)
@@ -25,6 +26,6 @@ export function formatCell(value, kind) {
   return FORMATTERS[kind](value)
 }
 
-export function formatLongDate(day) {
-  return longDateFormat.format(new Date(day))
+export function formatLongDate(day, language = DEFAULT_LANGUAGE) {
+  return new Intl.DateTimeFormat(DATE_LOCALE[language], LONG_DATE).format(new Date(day))
 }

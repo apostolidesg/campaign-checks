@@ -1,58 +1,35 @@
 <script setup>
+import { computed } from 'vue'
+import { useToolTexts } from '../composables/useToolTexts.js'
+import { fillText } from '../util/fillText.js'
+import MixedText from './MixedText.vue'
 import PageHeader from './PageHeader.vue'
 
-defineProps({
+const props = defineProps({
   pauseDays: { type: Number, required: true },
+})
+
+const { texts: t } = useToolTexts()
+
+const parts = computed(() => {
+  const help = t.value.help
+  return [
+    { id: 'help-orange', title: help.orangeTitle, text: help.orange },
+    { id: 'help-checks', title: help.checksTitle, text: help.checks },
+    { id: 'help-kpi', title: help.kpiTitle, text: help.kpi },
+    { id: 'help-dates', title: help.datesTitle, text: fillText(help.dates, { days: props.pauseDays }) },
+    { id: 'help-keep', title: help.keepTitle, text: help.keep },
+  ]
 })
 </script>
 
 <template>
   <div class="help">
-    <PageHeader title="Πώς δουλεύει" description="Οι κανόνες πίσω από τους αριθμούς και τα χρώματα." />
+    <PageHeader :title="t.help.title" :description="t.help.description" />
 
-    <section class="card" aria-labelledby="help-orange">
-      <h2 id="help-orange" class="help-title">Πορτοκαλί κελί</h2>
-      <p>
-        Το Target % ή το Cost % είναι κάτω από το μισό ή πάνω από το διπλάσιο του Days %. Συνήθως σημαίνει ότι το σύνολο
-        δίπλα του γράφτηκε λάθος. Έλεγξέ το.
-      </p>
-    </section>
-
-    <section class="card" aria-labelledby="help-checks">
-      <h2 id="help-checks" class="help-title">Οι δύο έλεγχοι</h2>
-      <p>
-        <strong>Cost% / DAYS %</strong> είναι TRUE όταν το Cost % είναι τουλάχιστον το 90% του Days %: το budget ξοδεύεται
-        στον ρυθμό των ημερών. <strong>COST% / TARGET %</strong> είναι TRUE όταν το Target % δεν μένει πίσω από το Cost %:
-        ο στόχος προχωρά όσο και το κόστος.
-      </p>
-    </section>
-
-    <section class="card" aria-labelledby="help-kpi">
-      <h2 id="help-kpi" class="help-title">KPI</h2>
-      <p>
-        Κάθε KPI έχει δική του γραμμή, με δικό του Total Target. Η πρώτη μπαίνει από τον τύπο της καμπάνιας: Views στα
-        Video, Impressions στα Display, Clicks στα υπόλοιπα. Με «+ KPI» προσθέτεις γραμμή και με × την κρύβεις· οι
-        κρυμμένες δεν βγαίνουν στο Excel. Το Total Cost είναι ένα για όλη την καμπάνια.
-      </p>
-    </section>
-
-    <section class="card" aria-labelledby="help-dates">
-      <h2 id="help-dates" class="help-title">Ημερομηνίες και παύσεις</h2>
-      <p>
-        Με report ανά μέρα, η αρχή είναι η πρώτη μέρα με κίνηση και το τέλος η τελευταία. Αν η καμπάνια τρέχει ακόμα στο
-        τέλος του report, το τέλος είναι 31/12. Από {{ pauseDays }} μέρες στη σειρά χωρίς κίνηση και πάνω είναι παύση και
-        δεν μετράνε στις μέρες· τον αριθμό τον αλλάζεις στις Ρυθμίσεις. Με report ανά μήνα ισχύουν τα ίδια, με
-        ολόκληρους μήνες.
-      </p>
-    </section>
-
-    <section class="card" aria-labelledby="help-keep">
-      <h2 id="help-keep" class="help-title">Τι κρατιέται και το Excel</h2>
-      <p>
-        Το report και όσα γράφεις κρατιούνται σε αυτόν τον browser και δεν φεύγουν από αυτόν τον υπολογιστή. Το «Ξεκίνα
-        από την αρχή», στις Ρυθμίσεις, τα σβήνει όλα. Το «Κατέβασε το Excel» βγάζει ένα αρχείο με ένα φύλλο για κάθε
-        καρτέλα, με τις τιμές όπως είναι τώρα.
-      </p>
+    <section v-for="part in parts" :key="part.id" class="card" :aria-labelledby="part.id">
+      <h2 :id="part.id" class="help-title">{{ part.title }}</h2>
+      <p><MixedText :parts="part.text" /></p>
     </section>
   </div>
 </template>

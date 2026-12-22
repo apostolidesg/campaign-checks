@@ -1,19 +1,23 @@
 <script setup>
+import { useToolTexts } from '../composables/useToolTexts.js'
 import { TONE } from '../constants/tones.js'
+import { fillText } from '../util/fillText.js'
 import CheckMark from './CheckMark.vue'
 
 defineProps({
   status: { type: Object, default: null },
   rule: { type: String, required: true },
 })
+
+const { texts: t } = useToolTexts()
 </script>
 
 <template>
   <span v-if="status" class="lozenge" :class="`lozenge--${status.tone}`" :title="rule">
     <CheckMark :is-passed="status.tone === TONE.PASSED" />
-    {{ status.label }}
+    {{ t.pacing.status[status.key] }}
   </span>
-  <span v-else class="lozenge-empty" :title="`Χωρίς σύνολο ακόμα. ${rule}`">–</span>
+  <span v-else class="lozenge-empty" :title="fillText(t.pacing.noTotal, { rule })">–</span>
 </template>
 
 <style scoped>

@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { useToolTexts } from '../composables/useToolTexts.js'
 import { NOT_A_TAB_STOP, STEP_BY_KEY, TAB_STOP } from '../constants/tabs.js'
 import { sheetTabId } from '../util/sheetTabId.js'
 
@@ -8,6 +9,7 @@ const props = defineProps({
   panelId: { type: String, required: true },
 })
 const activeName = defineModel({ type: String, required: true })
+const { texts: t } = useToolTexts()
 
 const tabs = computed(() =>
   props.names.map((name, index) => {
@@ -28,7 +30,7 @@ function moveWithArrows(event, index) {
 </script>
 
 <template>
-  <div class="sheet-tabs" role="tablist" aria-label="Φύλλα του πίνακα">
+  <div class="sheet-tabs" role="tablist" :aria-label="t.sheets.tabsLabel">
     <button
       v-for="(tab, index) in tabs"
       :id="tab.id"

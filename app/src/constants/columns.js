@@ -2,11 +2,11 @@ export const PLAN_KEY = 'plan'
 export const KPI_KEY = 'kpi'
 
 export const COLUMN_GROUPS = [
-  { key: 'campaign', label: 'Καμπάνια' },
-  { key: 'time', label: 'Χρόνος' },
-  { key: 'target', label: 'Στόχος' },
-  { key: 'cost', label: 'Κόστος' },
-  { key: 'checks', label: 'Έλεγχοι' },
+  { key: 'campaign' },
+  { key: 'time' },
+  { key: 'target' },
+  { key: 'cost' },
+  { key: 'checks' },
 ]
 
 export const SHARED_WHEN_SAME_KEYS = ['platform', 'type', 'country']

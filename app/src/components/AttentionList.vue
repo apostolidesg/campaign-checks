@@ -1,5 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { useToolTexts } from '../composables/useToolTexts.js'
+import { fillText } from '../util/fillText.js'
 import CheckMark from './CheckMark.vue'
 
 const props = defineProps({
@@ -7,6 +9,8 @@ const props = defineProps({
   year: { type: String, required: true },
 })
 const emit = defineEmits(['open-tables'])
+
+const { texts: t } = useToolTexts()
 
 const chosenKey = ref(null)
 
@@ -23,27 +27,27 @@ function choose(key) {
 
 <template>
   <section class="card attention" aria-labelledby="attention-title">
-    <h2 id="attention-title" class="attention-title">Θέλουν προσοχή στο {{ year }}</h2>
+    <h2 id="attention-title" class="attention-title">{{ fillText(t.attention.title, { year }) }}</h2>
 
     <dl class="totals">
       <div class="total">
-        <dt>Τρέχουν</dt>
+        <dt>{{ t.attention.running }}</dt>
         <dd class="total-value">{{ attention.runningCount }}</dd>
       </div>
       <div class="total">
-        <dt>Θέλουν προσοχή</dt>
+        <dt>{{ t.attention.needAttention }}</dt>
         <dd class="total-value">{{ attention.items.length }}</dd>
       </div>
     </dl>
 
-    <p v-if="attention.runningCount === 0" class="calm">Καμία καμπάνια δεν τρέχει στο {{ year }}.</p>
+    <p v-if="attention.runningCount === 0" class="calm">{{ fillText(t.attention.noneRunning, { year }) }}</p>
     <p v-else-if="attention.items.length === 0" class="calm calm--fine">
       <CheckMark :is-passed="true" />
-      Όλες οι καμπάνιες που τρέχουν είναι εντάξει.
+      {{ t.attention.allWell }}
     </p>
 
     <template v-else>
-      <div class="filters" role="group" aria-label="Δείξε μόνο">
+      <div class="filters" role="group" :aria-label="t.attention.filterLabel">
         <button
           v-for="reason in attention.counts"
           :key="reason.key"
@@ -53,7 +57,7 @@ function choose(key) {
           :aria-pressed="chosenKey === reason.key ? 'true' : 'false'"
           @click="choose(reason.key)"
         >
-          {{ reason.label }}
+          {{ t.attention.reasons[reason.text] }}
           <span class="filter-count">{{ reason.count }}</span>
         </button>
       </div>
@@ -70,17 +74,17 @@ function choose(key) {
                 :class="reason.isMissing ? 'reason--missing' : 'reason--failed'"
               >
                 <CheckMark v-if="!reason.isMissing" :is-passed="false" />
-                {{ reason.label }}<template v-if="reason.kpis">: {{ reason.kpis.join(', ') }}</template>
+                {{ t.attention.reasons[reason.text] }}<template v-if="reason.kpis">: {{ reason.kpis.join(', ') }}</template>
               </li>
             </ul>
           </div>
           <button
             type="button"
             class="item-link"
-            :aria-label="`Δες την ${item.plan} στους Πίνακες`"
+            :aria-label="fillText(t.attention.openLabel, { plan: item.plan })"
             @click="emit('open-tables')"
           >
-            Δες στους Πίνακες
+            {{ t.attention.open }}
           </button>
         </li>
       </ul>

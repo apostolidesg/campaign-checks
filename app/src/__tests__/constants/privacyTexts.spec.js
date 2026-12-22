@@ -1,10 +1,7 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { COMPANY_REGISTER_NUMBER, COMPANY_TAX_NUMBER } from '../../constants/company.js'
 import { CONTACT_EMAIL } from '../../constants/site.js'
 import { TEXTS } from '../../constants/texts.js'
-
-const START_OVER_BUTTON = new URL('../../components/StartOver.vue', import.meta.url)
 
 function plain(text) {
   return (Array.isArray(text) ? text : [text]).map((part) => (typeof part === 'string' ? part : part.en)).join('')
@@ -66,9 +63,8 @@ describe('what the privacy page says', () => {
   })
 
   it('names the button that deletes the kept report the way the tool names it', () => {
-    const label = readFileSync(START_OVER_BUTTON, 'utf8').match(/label="([^"]+)"/)[1]
-
-    expect(plain(TEXTS.el.privacy.sections.report.paragraphs.kept)).toContain(`«${label}»`)
+    expect(plain(TEXTS.el.privacy.sections.report.paragraphs.kept)).toContain(`«${TEXTS.el.tool.startOver.button}»`)
+    expect(plain(TEXTS.en.privacy.sections.report.paragraphs.kept)).toContain(`“${TEXTS.en.tool.startOver.button}”`)
   })
 
   it('says where to write, and where to complain, in both languages', () => {

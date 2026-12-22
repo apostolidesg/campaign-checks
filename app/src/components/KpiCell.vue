@@ -1,4 +1,6 @@
 <script setup>
+import { useToolTexts } from '../composables/useToolTexts.js'
+import { fillText } from '../util/fillText.js'
 import CheckMark from './CheckMark.vue'
 
 defineProps({
@@ -8,6 +10,8 @@ defineProps({
   kpisToAdd: { type: Array, default: () => [] },
 })
 const emit = defineEmits(['hide', 'add'])
+
+const { texts: t } = useToolTexts()
 
 function addChosen(event) {
   const kpi = event.target.value
@@ -23,13 +27,13 @@ function addChosen(event) {
       v-if="canHide"
       type="button"
       class="kpi-hide"
-      :aria-label="`Κρύψε τη γραμμή ${kpi} της ${plan}`"
-      :title="`Κρύψε τη γραμμή ${kpi}`"
+      :aria-label="fillText(t.table.hideKpi, { kpi, plan })"
+      :title="fillText(t.table.hideKpiShort, { kpi })"
       @click="emit('hide')"
     >
       <CheckMark :is-passed="false" />
     </button>
-    <select v-if="kpisToAdd.length" class="kpi-add" :aria-label="`Πρόσθεσε KPI στην ${plan}`" @change="addChosen">
+    <select v-if="kpisToAdd.length" class="kpi-add" :aria-label="fillText(t.table.addKpi, { plan })" @change="addChosen">
       <option value="">+ KPI</option>
       <option v-for="choice in kpisToAdd" :key="choice" :value="choice">{{ choice }}</option>
     </select>
